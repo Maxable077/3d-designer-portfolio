@@ -73,7 +73,7 @@ type LegalSectionProps = {
 export function LegalSection({ id, number, title, children }: LegalSectionProps) {
   return (
     // The offset keeps the heading clear of the fixed header after a jump from the list.
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-[calc(var(--header-h)+1.5rem)]">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-6">
       <h2 id={`${id}-title`}>
         {number}. {title}
       </h2>

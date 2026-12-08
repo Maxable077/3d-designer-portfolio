@@ -98,8 +98,16 @@ export function WorkPanel({ link, children }: WorkPanelProps) {
     const onPointerDown = (event: PointerEvent) => {
       if (!wrapperRef.current?.contains(event.target as Node)) hide();
     };
+    // Opened by hover, focus is outside the wrapper: Escape must still close the panel.
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") hide();
+    };
     document.addEventListener("pointerdown", onPointerDown);
-    return () => document.removeEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [phase, hide]);
 
   useEffect(() => clearTimer, [clearTimer]);

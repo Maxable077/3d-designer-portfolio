@@ -57,6 +57,17 @@ const FIELD_IDS: Record<EnquiryField, string> = {
   filesLink: "enquiry-files",
 };
 
+const EARLY_TEXT_KEYS: TextKey[] = [
+  "name",
+  "email",
+  "message",
+  "filesLink",
+  "heardFrom",
+  "company",
+  "deadline",
+  "budget",
+];
+
 const OPTIONAL_MARK = <span className="font-normal text-fg-muted"> (optional)</span>;
 
 // The query string is read as an external value instead of with
@@ -95,6 +106,26 @@ export function EnquiryFormClient({
   const [sending, setSending] = useState(false);
   const [removedStudy, setRemovedStudy] = useState<string | null>(null);
   const sendingRef = useRef(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  // Text typed and boxes ticked before the page became interactive exist in the DOM only.
+  // They are copied into the draft here, before the first re-render would write the empty
+  // draft back into the fields. After a client-side page change the DOM equals the draft.
+  useEffect(() => {
+    if (!formRef.current) return;
+    const data = new FormData(formRef.current);
+    const stored = getEnquiryDraft();
+    const patch: Partial<EnquiryDraft> = {};
+    for (const key of EARLY_TEXT_KEYS) {
+      const value = data.get(key);
+      if (typeof value === "string" && value && !stored[key]) patch[key] = value;
+    }
+    if (stored.needs.length === 0) {
+      const needs = data.getAll("needs").filter(isEnquiryNeed);
+      if (needs.length > 0) patch.needs = needs;
+    }
+    if (Object.keys(patch).length > 0) updateEnquiryDraft(patch);
+  }, []);
 
   useEffect(() => {
     applyEnquiryPrefill(parseEnquiryPrefill(search));
@@ -226,6 +257,7 @@ export function EnquiryFormClient({
       ) : null}
 
       <form
+        ref={formRef}
         method="post"
         action="/api/contact"
         noValidate

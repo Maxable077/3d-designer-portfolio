@@ -1,4 +1,3 @@
-import { JsonLd } from "@/components/JsonLd";
 import { HomeHero } from "@/components/home/HomeHero";
 import { HomeStatement } from "@/components/home/HomeStatement";
 import { SelectedStudies } from "@/components/home/SelectedStudies";
@@ -8,7 +7,7 @@ import { ProcessSteps } from "@/components/sections/ProcessSteps";
 import { StudioNote } from "@/components/sections/StudioNote";
 import { TextLink } from "@/components/ui/TextLink";
 import { getRoute } from "@/data/navigation";
-import { staticPageMetadata, websiteJsonLd } from "@/lib/seo";
+import { staticPageMetadata } from "@/lib/seo";
 
 export const metadata = staticPageMetadata("home");
 
@@ -31,7 +30,6 @@ export default function HomePage() {
       />
       <StudioNote variant="short" tone="alt" />
       <FaqSection page="home" />
-      <JsonLd data={websiteJsonLd()} />
     </>
   );
 }

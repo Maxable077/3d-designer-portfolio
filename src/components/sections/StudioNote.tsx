@@ -23,9 +23,10 @@ export type StudioNoteProps = {
    */
   spaceTop?: SectionSpace;
   /**
-   * Addition to the spec: whether `studio.lead` opens the text. The full variant sits
-   * directly under the Studio hero, whose intro is that same sentence, so it leaves the
-   * lead out by default; the short variant always shows it.
+   * Addition to the spec: whether a lead paragraph opens the text. The full variant sits
+   * directly under the Studio hero, whose intro is `studio.lead`, so it leaves the lead
+   * out by default. The short variant always opens with one, but not with `studio.lead`:
+   * the home hero already prints that sentence, so it uses the second Studio paragraph.
    */
   showLead?: boolean;
 };
@@ -58,7 +59,10 @@ export function StudioNote({
 
   const body = (
     <Reveal>
-      {withLead ? <p className="type-lead">{studio.lead}</p> : null}
+      {withLead ? (
+        // Falls back to the lead when the owner has shortened studio.about.
+        <p className="type-lead">{full ? studio.lead : (studio.about[1] ?? studio.lead)}</p>
+      ) : null}
 
       {full
         ? studio.about.map((paragraph) => (

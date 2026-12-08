@@ -61,6 +61,9 @@ export function Header({ links, menuLinks, cta, contact, workPanel }: HeaderProp
   // The menu remembers the path it was opened on, so any route change closes it.
   const [menuPath, setMenuPath] = useState<string | null>(null);
   const menuOpen = menuPath === pathname && !isDesktop;
+  // A route change that did not go through the sheet (browser Back) must not leave the old
+  // path behind, or the menu would open by itself on the next visit to that path.
+  if (menuPath !== null && menuPath !== pathname) setMenuPath(null);
   const closeMenu = useCallback(() => setMenuPath(null), []);
 
   // Widening the window past the desktop breakpoint closes the menu for good,

@@ -64,7 +64,7 @@ export function ServiceBlock({ service, className }: ServiceBlockProps) {
     <article
       id={service.id}
       aria-labelledby={titleId}
-      className={cn("scroll-mt-(--header-h)", className)}
+      className={className}
     >
       <Reveal>
         <Heading level={3} size="h2" id={titleId}>

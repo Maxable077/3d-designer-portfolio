@@ -175,7 +175,8 @@ function LightboxDialog({ slides, index, returnFocusTo, onClose, onStep }: Light
         <p className="type-caption text-fg-muted">
           {many ? `Image ${index + 1} of ${slides.length}` : "Image"}
         </p>
-        <TextButton ref={closeRef} onClick={onClose} className="type-button min-h-11 text-fg">
+        {/* No text colour here: cn() would read it as a replacement for "text-link" and drop that class. */}
+        <TextButton ref={closeRef} onClick={onClose} className="type-button min-h-11">
           Close
           <X aria-hidden="true" size={20} strokeWidth={1.5} />
         </TextButton>

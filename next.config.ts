@@ -39,14 +39,17 @@ const nextConfig: NextConfig = {
     return [
       { source: "/playground", destination: "/work", permanent: true },
       { source: "/playground/:path*", destination: "/work", permanent: true },
+      // Temporary, so a real favicon.ico can replace it later.
+      { source: "/favicon.ico", destination: "/icon.png", permanent: false },
     ];
   },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       {
-        // Files in /media/ carry a version in their name, so they can be cached for a year.
-        source: "/media/:path*",
+        // Files in /media/ with a version in their name (-v1) can be cached for a year.
+        // The app icons there have none and keep the default cache.
+        source: "/media/:file(.*-v\\d+[-.].*)",
         headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
       },
     ];

@@ -70,6 +70,7 @@ export function useReveal<T extends HTMLElement>(options?: {
       observer = null;
       removePageEndCheck?.();
       removePageEndCheck = null;
+      element.removeEventListener("focusin", show);
     };
 
     const show = () => {
@@ -98,6 +99,8 @@ export function useReveal<T extends HTMLElement>(options?: {
         { rootMargin: reachable ? margin : "0px" },
       );
       observer.observe(element);
+      // Keyboard focus can land inside before the block crosses the trigger line.
+      element.addEventListener("focusin", show);
       removePageEndCheck = addPageEndCheck(() => {
         if (element.getBoundingClientRect().top < window.innerHeight) show();
       });

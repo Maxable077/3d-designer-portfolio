@@ -120,6 +120,15 @@
     font-optical-sizing: auto;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
+    /* Keeps anchor targets and focused elements clear of the fixed header. */
+    scroll-padding-top: var(--header-h);
+  }
+
+  /* Room for the fixed mobile action bar, so a focused element is not scrolled under it. */
+  @media (width < 64rem) {
+    html {
+      scroll-padding-bottom: 4.5rem;
+    }
   }
 
   body {
@@ -456,6 +465,12 @@ body:has([data-no-closing-cta]) [data-closing-cta] {
       height: min(40rem, calc(100svh - var(--header-h) - 3rem - (var(--stack-count, 1) - 1) * 1rem));
     }
 
+    /* A covered card stays stuck in the viewport, so the browser does not scroll to its
+       link: the card that holds keyboard focus paints above the one covering it. */
+    .sticky-stack-item:has(:focus-visible) {
+      z-index: 1;
+    }
+
     .sticky-stack-layer {
       height: 100%;
     }
@@ -635,5 +650,18 @@ body:has([data-no-closing-cta]) [data-closing-cta] {
   [data-reveal-part] {
     opacity: 1 !important;
     transform: none !important;
+  }
+
+  /* Fixed boxes repeat on every printed page. */
+  [data-header],
+  [data-action-bar],
+  [data-cookie-banner] {
+    display: none !important;
+  }
+
+  /* Dark blocks keep their background, so light text, logo and hairlines stay readable. */
+  [data-tone="dark"] {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

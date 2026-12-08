@@ -30,7 +30,7 @@ export default function ContactPage() {
             <div
               id="enquiry"
               data-no-closing-cta=""
-              className="col-span-full scroll-mt-[calc(var(--header-h)+1.5rem)] lg:col-span-7"
+              className="col-span-full scroll-mt-6 lg:col-span-7"
             >
               <EnquiryForm source="contact" variant="long" />
             </div>

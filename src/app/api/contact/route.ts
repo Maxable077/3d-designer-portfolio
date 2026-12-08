@@ -300,7 +300,10 @@ export async function POST(request: Request): Promise<Response> {
     // the owner hears that one is on its way instead of a false "delivery failed".
     // A form posted without JavaScript has no second channel: that one did fail.
     const firstName = checked.data.name.split(/\s+/)[0];
-    const viaSecondChannel = !delivered.configured && !form;
+    const viaSecondChannel =
+      !delivered.configured &&
+      !form &&
+      Boolean(process.env.NEXT_PUBLIC_WEB3FORMS_ACCESS_KEY?.trim());
     const pushKind = delivered.ok || viaSecondChannel ? "received" : "delivery-failed";
     after(() => sendEnquiryPush(pushKind, pushKind === "received" ? firstName : undefined));
 

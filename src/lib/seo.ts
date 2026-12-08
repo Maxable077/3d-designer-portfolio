@@ -10,7 +10,7 @@ export const SITE_NAME = studio.name;
 // "designer-led" (spec 11.12) is left out until the owner confirms it: the old site did not say it.
 export const DEFAULT_DESCRIPTION = `${studio.headline} Packshots, lifestyle scenes, detail images and product films from a small studio.`;
 
-export const DEFAULT_OG_IMAGE = "/og-image.jpg";
+export const DEFAULT_OG_IMAGE = "/media/og-default-v1.jpg";
 
 type PageSeo = { title: string; description: string };
 
@@ -96,6 +96,7 @@ type PageMetadataOptions = {
   description?: string;
   path?: string;
   ogImage?: string;
+  ogImageAlt?: string;
   noIndex?: boolean;
 };
 
@@ -104,6 +105,7 @@ export function createPageMetadata({
   description = DEFAULT_DESCRIPTION,
   path = "",
   ogImage = DEFAULT_OG_IMAGE,
+  ogImageAlt = `${SITE_NAME} — product CGI studio`,
   noIndex = false,
 }: PageMetadataOptions): Metadata {
   const canonicalPath = path || "/";
@@ -123,11 +125,8 @@ export function createPageMetadata({
       siteName: SITE_NAME,
       title: fullTitle,
       description,
-      images: [
-        ogImage === DEFAULT_OG_IMAGE
-          ? { url: ogImage, width: 1200, height: 630, alt: `${SITE_NAME} — product CGI studio` }
-          : { url: ogImage },
-      ],
+      // Every share image is a 1200x630 file from scripts/generate-media.mjs.
+      images: [{ url: ogImage, width: 1200, height: 630, alt: ogImageAlt }],
     },
     twitter: {
       card: "summary_large_image",
@@ -171,7 +170,8 @@ export function projectMetadata(project: Project): Metadata {
     title: seo.title,
     description: seo.description,
     path: `/work/${project.slug}`,
-    ogImage: project.hero.src,
+    ogImage: `/media/og-${project.slug}-v1.jpg`,
+    ogImageAlt: project.hero.alt,
   });
 }
 
@@ -197,7 +197,7 @@ export function organizationJsonLd() {
     ...(hasFounder() && studio.founder.name
       ? { founder: { "@type": "Person", name: studio.founder.name } }
       : {}),
-    serviceType: ["Product CGI", "3D product rendering", "Product visualisation", "Product films"],
+    knowsAbout: ["Product CGI", "3D product rendering", "Product visualisation", "Product films"],
     sameAs: [social.instagram, social.linkedin].filter((url): url is string => Boolean(url)),
   };
 }

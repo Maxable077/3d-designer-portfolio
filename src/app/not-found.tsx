@@ -13,6 +13,8 @@ import { ASPECT_CLASS, cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: `Page not found — ${SITE_NAME}`,
+  // The root layout sets the home page as canonical; a 404 has none.
+  alternates: { canonical: null },
 };
 
 const TITLE_ID = "not-found-studies";

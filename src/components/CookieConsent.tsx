@@ -30,7 +30,7 @@ export function CookieConsent() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: rise }}
           transition={TRANSITION.base}
-          className="fixed inset-x-0 bottom-0 z-(--z-cookie) rounded-t-card bg-surface px-gutter pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-fg shadow-float md:inset-x-auto md:bottom-6 md:left-6 md:max-w-[26rem] md:rounded-card md:p-6"
+          className="fixed inset-x-0 bottom-0 z-(--z-cookie) rounded-t-card bg-surface px-gutter pt-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-fg shadow-float md:inset-x-auto md:right-6 md:bottom-6 md:max-w-[26rem] md:rounded-card md:p-6"
         >
           <p className="type-small">
             We use cookies only to measure which ads lead to enquiries. You can say no and

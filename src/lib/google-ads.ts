@@ -19,7 +19,8 @@ export function updateGoogleAdsConsent(granted: boolean) {
   window.gtag("consent", "update", {
     ad_storage: status,
     ad_user_data: status,
-    ad_personalization: status,
+    // The banner asks for measurement only, never for personalised advertising.
+    ad_personalization: "denied",
     analytics_storage: status,
   });
 }

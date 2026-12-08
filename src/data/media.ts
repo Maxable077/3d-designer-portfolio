@@ -61,6 +61,12 @@ export const mediaImages: Record<string, MediaImage> = {
   "/team-render-artist-silhouette.png": { width: 1122, height: 1402, color: "#080808", blurDataURL: "data:image/webp;base64,UklGRoIAAABXRUJQVlA4IHYAAAAwBACdASoQABQAPu1iqU2ppaOiMAgBMB2JZQC7AdwA2G/4LFRy9QWYQnAA/oNFgh6nsEDc6BZuyndl0eGflVznUN33cvJ86YZHYWqlpkcWdGnEJPVqnh4wMnxWh9ZAy7bx4bc9k0XcTi4P0Xf8vAoJMYTAgAAA" },
   "/media/hero-aurora-v1-poster-mobile.jpg": { width: 576, height: 720, color: "#988878", blurDataURL: "data:image/webp;base64,UklGRo4AAABXRUJQVlA4IIIAAADwAwCdASoQABQAPu1iqU2ppaOiMAgBMB2JYwCdABLq9/pBb6UK/aPQAP3tCoZ7MJ6CNrgAgJ4ZYHI9b/Hn5gDgGMVK5FJREJm/eQs4Pd1UAaJQtv6rSH5U2X+C22k95ZRroyUbD1/wH5Ur+4cazW26/bBONLccCoLi5rcRkA5ZwAAA" },
   "/media/hero-aurora-v1-poster.jpg": { width: 1120, height: 630, color: "#988878", blurDataURL: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoQAAkAA4BaJQBOgB6P4hoB3ADidCkGV7VzgmzbpHYP4G2HMVHR04RIVHOqIfh/FmroJPaXIANZdtCsPvs+2V4Q8EuVZAAA" },
+  "/media/og-aurora-espresso-v1.jpg": { width: 1200, height: 630, color: "#e8d8c8", blurDataURL: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoQAAgAA4BaJQBOgMWg50zS2dWqRAAA+XsUaiUVfpNYHGJoldL7E1nwQtnkg2VM7SSSnFWKWp0cMEN5516AuIviV0xQz8iwUpDNk7xAAAA=" },
+  "/media/og-default-v1.jpg": { width: 1200, height: 630, color: "#e8d8c8", blurDataURL: "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAABQAgCdASoQAAgAA4BaJQBOgMWg50zS2dWqRAAA+XsUaiUVfpNYHGJoldL7E1nwQtnkg2VM7SSSnFWKWp0cMEN5516AuIviV0xQz8iwUpDNk7xAAAA=" },
+  "/media/og-forma-chair-v1.jpg": { width: 1200, height: 630, color: "#786858", blurDataURL: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACQAQCdASoQAAgAA4BaJQBOgBBHgAAA/kbBpNDbi4nx5yDm75HqYxxtcW8E+dqVgD3Fz1LdoezC0lcs/r7f3YEIcNyxGGjOyd4gAAAA" },
+  "/media/og-linea-kitchen-v1.jpg": { width: 1200, height: 630, color: "#684828", blurDataURL: "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAADQAQCdASoQAAgAA4BaJQBOgB3wVhvbuAD9k/wZytPcwiZyvPytrmuU2pGRjE0vo0R5+tDHk8oYMFv8FR6ZY81yJbvcsQOtlgXAAA==" },
+  "/media/og-luma-light-v1.jpg": { width: 1200, height: 630, color: "#584838", blurDataURL: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAADQAQCdASoQAAgAA4BaJZACdADHNRR4cAD+oyStGewLmTeKjuB1/uRZtN95PHoowmhGlFtRvHuP4eI43Vfd8EPpv9DsB+BDqv8NlmAA" },
+  "/media/og-nova-pack-v1.jpg": { width: 1200, height: 630, color: "#c8b8a8", blurDataURL: "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACQAQCdASoQAAgAA4BaJQBOgBBHsmAA/sod3u6k/s4rE7nzz4wBghZuPBuRbwRbQyJdx+YXcYn9s7e934K/Ma7GMhWALscoDVGs4AAA" },
 };
 
 export function getMedia(src: string): MediaImage {

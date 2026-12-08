@@ -27,7 +27,7 @@ export function ServiceExtras({ className }: ServiceExtrasProps) {
           {secondary.length > 0 ? (
             <dl className="flex flex-col gap-6">
               {secondary.map((service) => (
-                <div key={service.id} id={service.id} className="scroll-mt-(--header-h)">
+                <div key={service.id} id={service.id}>
                   <dt className="type-h4">{service.name}</dt>
                   <dd className="type-body mt-2 max-w-text text-fg-muted">{service.short}</dd>
                 </div>

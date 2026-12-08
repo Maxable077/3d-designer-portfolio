@@ -5,7 +5,8 @@ import { useEffect } from "react";
 import { useCookieConsent } from "@/lib/cookie-consent";
 import { GOOGLE_ADS_ID, updateGoogleAdsConsent } from "@/lib/google-ads";
 
-const GRANTED = "{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'granted',analytics_storage:'granted'}";
+// The banner asks for measurement only, so ad personalisation stays denied after "Accept".
+const GRANTED = "{ad_storage:'granted',ad_user_data:'granted',ad_personalization:'denied',analytics_storage:'granted'}";
 const DENIED = "{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'}";
 
 /**

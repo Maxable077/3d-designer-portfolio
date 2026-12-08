@@ -42,6 +42,8 @@ export default function RootLayout({
       <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
         <SkipLink />
         <MotionPauseProvider>
+          {/* First in the tab order (it is position: fixed, so its place here changes nothing on screen). */}
+          <CookieConsent />
           <Navbar />
           {/* Opaque, clipped and rounded at the bottom: every page ends in one large edge
               over the dark footer, whatever its last block is. overflow-clip (not hidden)
@@ -55,7 +57,6 @@ export default function RootLayout({
           </main>
           <Footer />
           <MobileActionBar />
-          <CookieConsent />
         </MotionPauseProvider>
         <ConsentScripts />
         <Analytics />

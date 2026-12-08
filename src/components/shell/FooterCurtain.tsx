@@ -32,7 +32,17 @@ export function FooterCurtain() {
     reduced.addEventListener("change", update);
     update();
 
+    // The stuck footer lies behind <main>, inside the viewport, so the browser never scrolls
+    // to a link that takes keyboard focus there. Go to the page end, where it is uncovered.
+    const reveal = (event: FocusEvent) => {
+      if (!root.hasAttribute("data-footer-curtain")) return;
+      if (!(event.target as Element).matches(":focus-visible")) return;
+      window.scrollTo(0, root.scrollHeight);
+    };
+    footer.addEventListener("focusin", reveal);
+
     return () => {
+      footer.removeEventListener("focusin", reveal);
       observer.disconnect();
       window.removeEventListener("resize", update);
       desktop.removeEventListener("change", update);

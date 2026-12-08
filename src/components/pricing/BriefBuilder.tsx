@@ -72,6 +72,8 @@ const FIELD_IDS = {
 };
 // A pointer click on a single-choice option moves on after this pause, so the choice is seen first.
 const AUTO_ADVANCE_MS = 300;
+// Covers the step change after an automatic move: 200 ms exit plus 400 ms enter.
+const AUTO_ADVANCE_GUARD_MS = 800;
 
 // The server HTML is the complete stacked form. Where the browser reports that scripting is on,
 // CSS already lays it out as step 1 of the wizard, so nothing moves when the page hydrates.
@@ -193,6 +195,9 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
   const moved = useRef(false);
   const sent = useRef(false);
   const advanceTimer = useRef<number | undefined>(undefined);
+  // When the last automatic step change happened. A click on "Continue" or "Send" that lands
+  // while that step is still sliding in was meant for the step before it and is ignored.
+  const advancedAt = useRef(0);
 
   const needLabels = useMemo(
     () => Object.fromEntries(needOptions.map((option) => [option.value, option.label])),
@@ -226,7 +231,10 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
 
   function scheduleAdvance() {
     window.clearTimeout(advanceTimer.current);
-    advanceTimer.current = window.setTimeout(() => goTo(step + 1), AUTO_ADVANCE_MS);
+    advanceTimer.current = window.setTimeout(() => {
+      advancedAt.current = Date.now();
+      goTo(step + 1);
+    }, AUTO_ADVANCE_MS);
   }
 
   function toggleNeed(value: string) {
@@ -505,15 +513,29 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
       <div className={cn(ACTION_ROW, "flex")}>
         {step > 1 ? <TextButton onClick={() => goTo(step - 1)}>Back</TextButton> : null}
         {step < BRIEF_STEP_COUNT ? (
-          <Button size="lg" className="ml-auto max-md:flex-1" onClick={() => goTo(step + 1)}>
+          // The keys make these two separate DOM buttons. With one shared node, the click on
+          // "Continue" at step 4 would end on a button that has just become type="submit".
+          <Button
+            key="continue"
+            size="lg"
+            className="ml-auto max-md:flex-1"
+            onClick={() => {
+              if (Date.now() - advancedAt.current < AUTO_ADVANCE_GUARD_MS) return;
+              goTo(step + 1);
+            }}
+          >
             Continue
           </Button>
         ) : (
           <Button
+            key="send"
             type="submit"
             size="lg"
             className="ml-auto max-md:flex-1"
-            onClick={ignoreRepeatClick}
+            onClick={(event) => {
+              if (Date.now() - advancedAt.current < AUTO_ADVANCE_GUARD_MS) event.preventDefault();
+              else ignoreRepeatClick(event);
+            }}
             loading={status === "sending"}
             loadingLabel="Sending…"
           >
@@ -568,7 +590,7 @@ function StepFieldset({ legend, hint, active = false, focusOnMount, children }: 
       <legend
         ref={legendRef}
         tabIndex={-1}
-        className="type-h3 scroll-mt-[calc(var(--header-h)+1.5rem)]"
+        className="type-h3 scroll-mt-6"
       >
         {legend}
       </legend>

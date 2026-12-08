@@ -1,4 +1,4 @@
-// Generates the hero videos and posters, the app icons and src/data/media.ts.
+// Generates the hero videos and posters, the share images, the app icons and src/data/media.ts.
 // Run: node scripts/generate-media.mjs [--skip-video]
 // Writes only public/media/**, src/app/icon.png, src/app/apple-icon.png and
 // src/data/media.ts. Never touches the originals in public/ and deletes nothing.
@@ -33,6 +33,19 @@ const HERO = {
 const VIDEO_JOBS = [
   { out: HERO.video, poster: HERO.poster, crop: "1120:630:0:45", crf: 24, budget: 3_000_000 },
   { out: HERO.videoMobile, poster: HERO.posterMobile, crop: "576:720:352:0", crf: 26, budget: 1_500_000 },
+];
+
+// Share images (og:image): 1200x630 crops of the project heroes, written as
+// /media/og-<name>-v1.jpg. This script cannot read src/data/projects.ts, so the names
+// repeat the project slugs by hand; src/lib/seo.ts builds the same file names.
+// "position" is the sharp crop anchor for a hero that a centred crop would cut badly.
+const SHARE_IMAGES = [
+  { name: "default", source: "/project-espresso-v2.png" },
+  { name: "aurora-espresso", source: "/project-espresso-v2.png" },
+  { name: "forma-chair", source: "/project-forma-chair-v2.png" },
+  { name: "luma-light", source: "/project-luma-light-v2.png" },
+  { name: "nova-pack", source: "/project-nova-hero.png" },
+  { name: "linea-kitchen", source: "/project-linea-kitchen-v2.png" },
 ];
 
 const ICON_SOURCE = path.join(PUBLIC, "populique-app-icon-primary.svg");
@@ -83,6 +96,17 @@ async function buildVideos() {
     const frame = ffmpeg(["-i", abs(job.out), "-frames:v", "1", "-f", "image2pipe", "-c:v", "png", "-"]);
     await sharp(frame).jpeg({ quality: 82, mozjpeg: true }).toFile(abs(job.poster));
     console.log(`${job.out}  ${(size / 1024).toFixed(0)} KB  crf ${crf}  ${seconds.toFixed(1)}s`);
+  }
+}
+
+async function buildShareImages() {
+  for (const job of SHARE_IMAGES) {
+    const out = `/media/og-${job.name}-v1.jpg`;
+    await sharp(abs(job.source))
+      .resize(1200, 630, { fit: "cover", position: job.position ?? "centre" })
+      .jpeg({ quality: 80, mozjpeg: true })
+      .toFile(abs(out));
+    console.log(`${out}  ${(statSync(abs(out)).size / 1024).toFixed(0)} KB`);
   }
 }
 
@@ -175,5 +199,6 @@ export const HERO_MEDIA = {
 
 mkdirSync(MEDIA, { recursive: true });
 if (!SKIP_VIDEO) await buildVideos();
+await buildShareImages();
 await buildIcons();
 await buildManifest();

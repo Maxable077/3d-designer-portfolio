@@ -20,7 +20,6 @@ export function SelectedStudies() {
       tone="light"
       spaceTop="none"
       aria-labelledby={TITLE_ID}
-      className="scroll-mt-(--header-h)"
     >
       <Container>
         <SectionHeading
