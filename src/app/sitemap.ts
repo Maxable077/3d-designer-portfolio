@@ -1,35 +1,24 @@
 import type { MetadataRoute } from "next";
+import { getRoute, sitemapRoutes } from "@/data/navigation";
 import { projects } from "@/data/projects";
-
-const baseUrl = "https://populique.com";
-
-const staticRoutes = [
-  "",
-  "/work",
-  "/services",
-  "/pricing",
-  "/about",
-  "/contact",
-  "/privacy",
-  "/terms",
-] as const;
+import { WEBSITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
-
-  const pages: MetadataRoute.Sitemap = staticRoutes.map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: now,
-    changeFrequency: path === "" ? "weekly" : "monthly",
-    priority: path === "" ? 1 : path === "/contact" || path === "/services" ? 0.9 : 0.7,
+  // Dates are set by hand in src/data/navigation.ts, so the sitemap only
+  // changes when the content does (never new Date()).
+  const pages: MetadataRoute.Sitemap = sitemapRoutes().map((route) => ({
+    url: `${WEBSITE_URL}${route.path === "/" ? "" : route.path}`,
+    lastModified: route.lastModified,
+    priority: route.priority,
   }));
 
-  const workPages: MetadataRoute.Sitemap = projects.map((project) => ({
-    url: `${baseUrl}/work/${project.slug}`,
-    lastModified: now,
-    changeFrequency: "monthly",
-    priority: 0.8,
+  // Case pages have no date of their own: they follow the work page.
+  const workModified = getRoute("work").lastModified;
+  const cases: MetadataRoute.Sitemap = projects.map((project) => ({
+    url: `${WEBSITE_URL}/work/${project.slug}`,
+    lastModified: workModified,
+    priority: 0.7,
   }));
 
-  return [...pages, ...workPages];
+  return [...pages, ...cases];
 }

@@ -1,21 +1,21 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Analytics } from "@vercel/analytics/next";
-import { Inter } from "next/font/google";
 import "./globals.css";
-import { Navbar } from "@/components/Navbar";
-import { Footer } from "@/components/Footer";
-import { StudioChat } from "@/components/StudioChat";
+import "@/components/shell/shell.css";
+import { fontVariables } from "./fonts";
 import { CookieConsent } from "@/components/CookieConsent";
+import { Footer } from "@/components/Footer";
+import { MotionPauseProvider } from "@/components/motion/MotionPauseProvider";
+import { Navbar } from "@/components/Navbar";
 import { OrganizationJsonLd } from "@/components/OrganizationJsonLd";
+import { ConsentScripts } from "@/components/shell/ConsentScripts";
+import { MobileActionBar } from "@/components/shell/MobileActionBar";
+import { SkipLink } from "@/components/shell/SkipLink";
 import { bingVerificationMetadata, createPageMetadata, PAGE_SEO } from "@/lib/seo";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-});
+import { WEBSITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://populique.com"),
+  metadataBase: new URL(WEBSITE_URL),
   ...createPageMetadata({
     title: PAGE_SEO.home.title,
     description: PAGE_SEO.home.description,
@@ -25,10 +25,11 @@ export const metadata: Metadata = {
     google: "TfGWVAjnZf-uJRp8ydPzGQMJ4iJw8IFL1Jf36lScRQ8",
     ...bingVerificationMetadata(),
   },
-  icons: {
-    icon: [{ url: "/populique-app-icon-primary.svg", type: "image/svg+xml" }],
-    apple: "/populique-app-icon-primary.svg",
-  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#FAF9F6",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
@@ -37,15 +38,28 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} scroll-smooth`}>
-      <body className="min-h-full flex flex-col bg-brand-bg text-brand-text antialiased">
-        <OrganizationJsonLd />
-        <Navbar />
-        <main className="flex-grow">{children}</main>
-        <Footer />
-        <StudioChat />
-        <CookieConsent />
+    <html lang="en-GB" className={fontVariables}>
+      <body className="flex min-h-dvh flex-col bg-paper text-ink antialiased">
+        <SkipLink />
+        <MotionPauseProvider>
+          <Navbar />
+          {/* Opaque, clipped and rounded at the bottom: every page ends in one large edge
+              over the dark footer, whatever its last block is. overflow-clip (not hidden)
+              keeps position: sticky working inside the page. */}
+          <main
+            id="main"
+            tabIndex={-1}
+            className="relative flex-1 overflow-clip rounded-b-section bg-paper"
+          >
+            {children}
+          </main>
+          <Footer />
+          <MobileActionBar />
+          <CookieConsent />
+        </MotionPauseProvider>
+        <ConsentScripts />
         <Analytics />
+        <OrganizationJsonLd />
       </body>
     </html>
   );

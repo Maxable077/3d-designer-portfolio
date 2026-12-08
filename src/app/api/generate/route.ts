@@ -6,7 +6,16 @@ const DRAFT_MODEL = "black-forest-labs/flux.2-klein-4b";
 const STUDIO_PROMPT_PREFIX =
   "3d product render, cinematic lighting, photorealistic, highly detailed, octane render, unreal engine 5, professional studio photography, ";
 
+const UNAVAILABLE_MESSAGE = "Image generation is not available right now.";
+
 export async function POST(req: Request) {
+  // The Playground page is still "coming soon". Until it is live this route
+  // stays closed, so nobody can spend OpenRouter credits through it. Set
+  // PLAYGROUND_ENABLED=true to open it, and add a per-visitor rate limit first.
+  if (process.env.PLAYGROUND_ENABLED !== "true") {
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
   try {
     const { prompt, draft } = await req.json();
 
@@ -16,10 +25,8 @@ export async function POST(req: Request) {
 
     const apiKey = process.env.OPENROUTER_API_KEY;
     if (!apiKey) {
-      return NextResponse.json(
-        { error: "OPENROUTER_API_KEY is not configured in .env.local" },
-        { status: 500 }
-      );
+      console.error("OpenRouter API Error: OPENROUTER_API_KEY is not configured");
+      return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 503 });
     }
 
     const model = draft ? DRAFT_MODEL : PRO_MODEL;
@@ -46,10 +53,8 @@ export async function POST(req: Request) {
 
     if (!response.ok) {
       const detail = await response.text();
-      return NextResponse.json(
-        { error: `OpenRouter error (${response.status}): ${detail}` },
-        { status: 502 }
-      );
+      console.error(`OpenRouter error (${response.status}): ${detail}`);
+      return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 502 });
     }
 
     const data = await response.json();
@@ -68,7 +73,6 @@ export async function POST(req: Request) {
     });
   } catch (error: unknown) {
     console.error("OpenRouter API Error:", error);
-    const message = error instanceof Error ? error.message : "Something went wrong";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return NextResponse.json({ error: UNAVAILABLE_MESSAGE }, { status: 500 });
   }
 }

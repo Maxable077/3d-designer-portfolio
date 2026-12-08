@@ -1,12 +1,13 @@
 import type { MetadataRoute } from "next";
+import { WEBSITE_URL } from "@/lib/site";
 
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/api/", "/playground"],
+      disallow: ["/api/"],
     },
-    sitemap: "https://populique.com/sitemap.xml",
+    sitemap: `${WEBSITE_URL}/sitemap.xml`,
   };
 }

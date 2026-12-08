@@ -1,90 +1,95 @@
 import type { Metadata } from "next";
+import { getRoute, type RouteId } from "@/data/navigation";
+import { hasRealPrices } from "@/data/pricing";
 import type { Project } from "@/data/projects";
-import type { FaqItem } from "@/data/services";
-import {
-  CONTACT_EMAIL,
-  INSTAGRAM_URL,
-  LINKEDIN_PERSONAL_URL,
-  WEBSITE_URL,
-} from "@/lib/site";
+import { hasFounder, studio } from "@/data/studio";
+import { CONTACT_EMAIL, SITE_LOCALE, WEBSITE_URL } from "@/lib/site";
 
-export const SITE_NAME = "Populique";
+export const SITE_NAME = studio.name;
 
-export const DEFAULT_DESCRIPTION =
-  "Populique is a boutique product CGI studio specialising in photorealistic 3D product rendering, visualization and animation for e-commerce, launches and marketing — without physical photoshoots.";
+// "designer-led" (spec 11.12) is left out until the owner confirms it: the old site did not say it.
+export const DEFAULT_DESCRIPTION = `${studio.headline} Packshots, lifestyle scenes, detail images and product films from a small studio.`;
 
 export const DEFAULT_OG_IMAGE = "/og-image.jpg";
 
-export const PAGE_SEO = {
-  home: {
-    title: "Product CGI Studio — Photorealistic 3D Product Rendering",
-    description:
-      "Hire a product CGI studio for photorealistic 3D rendering, product visualization and motion content. Ideal for e-commerce PDPs, launches and investor decks.",
-  },
-  services: {
-    title: "Product CGI & 3D Rendering Services",
-    description:
-      "Product CGI services: 3D modeling, texturing, silo renders, lifestyle scenes, feature callouts and animation for furniture, appliances, lighting and packaging brands.",
-  },
-  pricing: {
-    title: "Product CGI Pricing & Render Packages",
-    description:
-      "Transparent product CGI pricing for still renders, animation and PDP-ready visual sets. Configure your package and request a tailored estimate.",
-  },
-  work: {
-    title: "Product CGI Portfolio & Case Studies",
-    description:
-      "Explore photorealistic product CGI case studies — espresso machines, furniture, kitchens, lighting and packaging visuals built for launch and e-commerce.",
-  },
-  about: {
-    title: "About Populique — Product CGI Studio",
-    description:
-      "Populique is a design-aware 3D studio focused on photorealistic product CGI, visualization and motion for brands that need launch-ready visuals fast.",
-  },
-  contact: {
-    title: "Contact — Start a Product CGI Project",
-    description:
-      "Request a product CGI quote, book a demo or discuss photorealistic 3D renders and animation for your next product launch or e-commerce rollout.",
-  },
-  privacy: {
-    title: "Privacy Policy",
-    description:
-      "How Populique collects, uses and protects personal data when you visit our website or request product CGI and 3D visualization services.",
-  },
-  terms: {
-    title: "Terms of Service",
-    description:
-      "Terms governing use of the Populique website and our product CGI, 3D rendering and visualization services.",
-  },
-} as const;
+type PageSeo = { title: string; description: string };
 
-const PROJECT_SEO: Record<string, { title: string; description: string }> = {
-  "aurora-espresso": {
-    title: "Espresso Machine Product CGI — 3D Rendering Case Study",
-    description:
-      "Photorealistic espresso machine product visualization with brushed metal, walnut details, exploded views and hero renders for appliance marketing.",
+const PRICING_SEO: { prices: PageSeo; brief: PageSeo } = {
+  prices: {
+    title: "Pricing",
+    description: "Starting prices for product CGI, and a short brief builder for a quote.",
   },
-  "forma-chair": {
-    title: "Furniture 3D Rendering — Lounge Chair Visualization Case Study",
-    description:
-      "Furniture CGI case study: photorealistic lounge chair renders with warm materials, interior styling and material close-ups for catalogue and web.",
-  },
-  "linea-kitchen": {
-    title: "Kitchen Interior 3D Visualization Case Study",
-    description:
-      "Kitchen and interior product CGI — modular cabinetry, surfaces and spatial composition rendered for premium residential brand presentation.",
-  },
-  "luma-light": {
-    title: "Lighting Product CGI — 3D Rendering Case Study",
-    description:
-      "Lighting product visualization exploring glow, reflection and material behaviour in controlled studio and interior scenes.",
-  },
-  "nova-pack": {
-    title: "Packaging & E-commerce Product CGI Case Study",
-    description:
-      "Packaging CGI for e-commerce — consistent product lineups, silo shots and campaign visuals from a single 3D product model.",
+  brief: {
+    title: "Send a brief",
+    description: "Answer a few questions about your product and get a quote for product CGI.",
   },
 };
+
+/** The Pricing page is called "Send a brief" until every package has a real price. */
+export function pageSeoPricing(): PageSeo {
+  return hasRealPrices() ? PRICING_SEO.prices : PRICING_SEO.brief;
+}
+
+export const PAGE_SEO = {
+  home: {
+    title: "Product CGI & 3D rendering studio",
+    description: DEFAULT_DESCRIPTION,
+  },
+  work: {
+    title: "Work: product CGI concept studies",
+    description:
+      "Five product concept studies across appliances, furniture, interiors, lighting and packaging.",
+  },
+  services: {
+    title: "Product CGI services: packshots, lifestyle scenes and films",
+    description:
+      "What we make, what you send, what you get, and when a photoshoot is the better choice.",
+  },
+  pricing: pageSeoPricing(),
+  contact: {
+    title: "Start a project",
+    description:
+      "Tell us about your product. A sketch, a CAD file or a few photos is enough to start.",
+  },
+  about: {
+    title: "Studio",
+    description: `A small studio for product CGI, based in ${studio.location.display}.`,
+  },
+  privacy: {
+    title: "Privacy policy",
+    description:
+      "How Populique collects, uses and protects personal data when you visit this website or ask about product CGI.",
+  },
+  terms: {
+    title: "Terms",
+    description: "Terms for using the Populique website and for product CGI work by the studio.",
+  },
+  thankYou: {
+    title: "Brief received",
+    description: "Your brief has reached the studio.",
+  },
+  bookACall: {
+    title: "Book a call",
+    description: `Book a ${studio.callMinutes}-minute call about your product.`,
+  },
+} satisfies Record<string, PageSeo>;
+
+export type PageSeoKey = keyof typeof PAGE_SEO;
+
+const PAGE_ROUTE: Record<PageSeoKey, RouteId> = {
+  home: "home",
+  work: "work",
+  services: "services",
+  pricing: "pricing",
+  contact: "contact",
+  about: "studio",
+  privacy: "privacy",
+  terms: "terms",
+  thankYou: "thank-you",
+  bookACall: "book-a-call",
+};
+
+const NO_INDEX: ReadonlySet<PageSeoKey> = new Set<PageSeoKey>(["thankYou", "bookACall"]);
 
 type PageMetadataOptions = {
   title: string;
@@ -103,7 +108,7 @@ export function createPageMetadata({
 }: PageMetadataOptions): Metadata {
   const canonicalPath = path || "/";
   const url = `${WEBSITE_URL}${canonicalPath === "/" ? "" : canonicalPath}`;
-  const fullTitle = title.includes("Populique") ? title : `${title} — Populique`;
+  const fullTitle = title.includes(SITE_NAME) ? title : `${title} — ${SITE_NAME}`;
 
   return {
     title: fullTitle,
@@ -119,12 +124,9 @@ export function createPageMetadata({
       title: fullTitle,
       description,
       images: [
-        {
-          url: ogImage,
-          width: 1200,
-          height: 630,
-          alt: `${SITE_NAME} — product CGI studio`,
-        },
+        ogImage === DEFAULT_OG_IMAGE
+          ? { url: ogImage, width: 1200, height: 630, alt: `${SITE_NAME} — product CGI studio` }
+          : { url: ogImage },
       ],
     },
     twitter: {
@@ -144,15 +146,39 @@ export function createPageMetadata({
   };
 }
 
-export function projectPageSeo(project: Project) {
-  const custom = PROJECT_SEO[project.slug];
+/** Metadata for a fixed page: title and description from PAGE_SEO, path from the site map. */
+export function staticPageMetadata(key: PageSeoKey): Metadata {
+  const seo = key === "pricing" ? pageSeoPricing() : PAGE_SEO[key];
+  return createPageMetadata({
+    title: seo.title,
+    description: seo.description,
+    path: getRoute(PAGE_ROUTE[key]).path,
+    noIndex: NO_INDEX.has(key),
+  });
+}
+
+export function projectPageSeo(project: Project): PageSeo {
   return {
-    title: custom?.title ?? `${project.title} — Product CGI Case Study`,
-    description: custom?.description ?? project.shortDescription,
+    title: `${project.title}: ${project.industry.toLowerCase()} concept study`,
+    description: project.shortDescription,
   };
 }
 
+/** Metadata for a case page (`/work/[slug]`). */
+export function projectMetadata(project: Project): Metadata {
+  const seo = projectPageSeo(project);
+  return createPageMetadata({
+    title: seo.title,
+    description: seo.description,
+    path: `/work/${project.slug}`,
+    ogImage: project.hero.src,
+  });
+}
+
+// Only facts that are confirmed in src/data/studio.ts reach the structured data:
+// no city, founder, rating or award unless the owner has switched it on.
 export function organizationJsonLd() {
+  const { location, social } = studio;
   return {
     "@context": "https://schema.org",
     "@type": "ProfessionalService",
@@ -163,22 +189,16 @@ export function organizationJsonLd() {
     logo: `${WEBSITE_URL}/populique-app-icon-primary.svg`,
     image: `${WEBSITE_URL}${DEFAULT_OG_IMAGE}`,
     description: DEFAULT_DESCRIPTION,
-    areaServed: "Worldwide",
-    serviceType: [
-      "Product CGI",
-      "3D product rendering",
-      "Product visualization",
-      "Product animation",
-      "E-commerce product imagery",
-    ],
-    knowsAbout: [
-      "3D product rendering",
-      "photorealistic CGI",
-      "furniture visualization",
-      "packaging renders",
-      "product animation",
-    ],
-    sameAs: [INSTAGRAM_URL, LINKEDIN_PERSONAL_URL].filter(Boolean),
+    address: {
+      "@type": "PostalAddress",
+      addressCountry: location.countryCode,
+      ...(location.cityConfirmed && location.city ? { addressLocality: location.city } : {}),
+    },
+    ...(hasFounder() && studio.founder.name
+      ? { founder: { "@type": "Person", name: studio.founder.name } }
+      : {}),
+    serviceType: ["Product CGI", "3D product rendering", "Product visualisation", "Product films"],
+    sameAs: [social.instagram, social.linkedin].filter((url): url is string => Boolean(url)),
   };
 }
 
@@ -191,11 +211,12 @@ export function websiteJsonLd() {
     url: WEBSITE_URL,
     description: DEFAULT_DESCRIPTION,
     publisher: { "@id": `${WEBSITE_URL}/#organization` },
-    inLanguage: "en-GB",
+    inLanguage: SITE_LOCALE,
   };
 }
 
-export function faqPageJsonLd(items: FaqItem[]) {
+/** Pass the same entries that are rendered on the page, so markup and visible text match. */
+export function faqPageJsonLd(items: readonly { question: string; answer: string }[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -218,11 +239,10 @@ export function creativeWorkJsonLd(project: Project) {
     headline: project.title,
     description: project.shortDescription,
     url: `${WEBSITE_URL}/work/${project.slug}`,
-    image: project.thumbnailUrl ? `${WEBSITE_URL}${project.thumbnailUrl}` : `${WEBSITE_URL}${DEFAULT_OG_IMAGE}`,
+    image: `${WEBSITE_URL}${project.hero.src}`,
     creator: { "@id": `${WEBSITE_URL}/#organization` },
-    genre: project.meta.category,
-    dateCreated: `${project.meta.year}-01-01`,
-    inLanguage: "en-GB",
+    genre: project.industry,
+    inLanguage: SITE_LOCALE,
   };
 }
 
@@ -233,7 +253,7 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: `${WEBSITE_URL}${item.path}`,
+      item: `${WEBSITE_URL}${item.path === "/" ? "" : item.path}`,
     })),
   };
 }
@@ -248,6 +268,20 @@ export function projectBreadcrumbs(project: Project) {
     { name: "Work", path: "/work" },
     { name: project.title, path: `/work/${project.slug}` },
   ];
+}
+
+/** Structured data for the work overview: the list of concept studies. */
+export function workListJsonLd(projects: readonly Project[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: project.title,
+      url: `${WEBSITE_URL}/work/${project.slug}`,
+    })),
+  };
 }
 
 export function bingVerificationMetadata(): Metadata["verification"] | undefined {

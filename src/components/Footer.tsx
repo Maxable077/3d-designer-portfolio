@@ -1,87 +1,134 @@
-"use client";
+import { ClosingCta } from "@/components/sections/ClosingCta";
+import { CookieSettingsButton } from "@/components/shell/CookieSettingsButton";
+import { FooterCurtain } from "@/components/shell/FooterCurtain";
+import { Logo } from "@/components/shell/Logo";
+import { Container } from "@/components/ui/Container";
+import { Divider } from "@/components/ui/Divider";
+import { TextLink } from "@/components/ui/TextLink";
+import { bookingCta, footerNav } from "@/data/navigation";
+import { projectsInOrder } from "@/data/projects";
+import { hasCompanyDetails, hasWhatsApp, locationLine, studio } from "@/data/studio";
+import { CONTACT_EMAIL } from "@/lib/site";
 
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import {
-  INSTAGRAM_URL,
-  LINKEDIN_COMPANY_URL,
-  LINKEDIN_PERSONAL_URL,
-} from "@/lib/site";
-import { MagneticButton } from "./MagneticButton";
-
-export function Footer() {
+function ColumnTitle({ id, children }: { id: string; children: string }) {
+  // A label, not a heading: the closing block above can be hidden, which would skip a level.
   return (
-    <footer className="w-full bg-brand-bg relative z-30 rounded-t-[3rem] md:rounded-t-[5vw] pt-24 md:pt-32 pb-12 -mt-10 md:-mt-16 border-t border-brand-accent/20">
-      <div className="max-w-7xl mx-auto px-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-24 border-b border-brand-accent/20 pb-20">
-          
-          <div className="lg:col-span-2 flex flex-col gap-8">
-            <h2 className="text-3xl md:text-4xl font-medium tracking-tight">
-              Let's shape your <br />next big idea.
-            </h2>
-            <div className="flex gap-4">
-              <MagneticButton>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-2 justify-center rounded-full bg-brand-text text-brand-bg px-8 py-4 text-sm font-medium transition-transform hover:scale-[1.02] active:scale-95"
-                >
-                  Get in touch
-                </Link>
-              </MagneticButton>
-            </div>
-            
-            <div className="mt-8">
-              <p className="text-sm text-brand-muted mb-4 uppercase tracking-widest font-medium">Stay updated</p>
-              <div className="flex max-w-sm">
-                <input 
-                  type="email" 
-                  placeholder="Your email address" 
-                  className="w-full bg-brand-bg-alt border border-brand-accent/50 rounded-l-sm px-4 py-3 text-sm focus:outline-none focus:border-brand-text text-brand-text placeholder:text-brand-muted"
-                />
-                <button className="bg-brand-text text-brand-bg px-6 rounded-r-sm hover:bg-brand-text/90 transition-colors flex items-center justify-center">
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+    <p id={id} className="type-label mb-3 text-fg-muted">
+      {children}
+    </p>
+  );
+}
+
+/** One dark closing block: call to action, link columns, bottom row, wordmark. */
+export function Footer() {
+  const { explore, legal } = footerNav();
+  const studies = projectsInOrder();
+  const booking = bookingCta();
+  // "Book a call" is already in the Explore column while a booking URL is set.
+  const showBooking = booking !== null && !explore.some((route) => route.path === booking.href);
+  const { company, availability, social } = studio;
+  const companyDetails = hasCompanyDetails()
+    ? [company.legalName, company.kvk && `KvK ${company.kvk}`, company.vat && `VAT ${company.vat}`].filter(
+        (detail): detail is string => Boolean(detail),
+      )
+    : [];
+
+  return (
+    <footer
+      data-tone="dark"
+      data-site-footer=""
+      data-hide-action-bar=""
+      // Starts one section radius underneath <main>, so the page ends in one large rounded edge.
+      // Under 1024px it always ends with room for the mobile action bar (its height), so the
+      // bar can never cover the last lines and the page height never changes while scrolling.
+      className="mt-[calc(var(--radius-section)*-1)] bg-surface pt-(--radius-section) text-fg max-lg:pb-[calc(3.25rem+1.5rem+env(safe-area-inset-bottom))]"
+    >
+      <FooterCurtain />
+      <ClosingCta />
+
+      <Container>
+        <Divider />
+        <nav aria-label="Footer" className="type-small grid grid-cols-2 gap-x-gap gap-y-10 py-stack md:grid-cols-3">
+          <div>
+            <ColumnTitle id="footer-explore">Explore</ColumnTitle>
+            <ul aria-labelledby="footer-explore">
+              {explore.map((route) => (
+                <li key={route.id}>
+                  <TextLink href={route.path}>{route.label}</TextLink>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="flex flex-col gap-6">
-            <h3 className="text-sm text-brand-muted uppercase tracking-widest font-medium">Navigation</h3>
-            <div className="flex flex-col gap-4">
-              <Link href="/work" className="text-lg hover:text-brand-accent transition-colors w-fit">Work</Link>
-              <Link href="/services" className="text-lg hover:text-brand-accent transition-colors w-fit">Services</Link>
-              <Link href="/about" className="text-lg hover:text-brand-accent transition-colors w-fit">About</Link>
-              <Link href="/playground" className="text-lg hover:text-brand-accent transition-colors w-fit">Playground</Link>
-            </div>
+          <div>
+            <ColumnTitle id="footer-studies">Studies</ColumnTitle>
+            <ul aria-labelledby="footer-studies">
+              {studies.map((project) => (
+                <li key={project.slug}>
+                  <TextLink href={`/work/${project.slug}`}>{project.title}</TextLink>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <div className="flex flex-col gap-6">
-            <h3 className="text-sm text-brand-muted uppercase tracking-widest font-medium">Socials</h3>
-            <div className="flex flex-col gap-4">
-              <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 text-lg hover:text-brand-accent transition-colors w-fit">
-                Instagram
-              </a>
-              <a
-                href={LINKEDIN_COMPANY_URL ?? LINKEDIN_PERSONAL_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-3 text-lg hover:text-brand-accent transition-colors w-fit"
-              >
-                LinkedIn
-              </a>
-            </div>
+          <div className="col-span-2 md:col-span-1">
+            <ColumnTitle id="footer-contact">Contact</ColumnTitle>
+            <ul aria-labelledby="footer-contact">
+              <li>
+                <TextLink href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</TextLink>
+              </li>
+              {showBooking && booking ? (
+                <li>
+                  <TextLink href={booking.href}>{booking.label}</TextLink>
+                </li>
+              ) : null}
+              {hasWhatsApp() ? (
+                <li>
+                  <TextLink href={`https://wa.me/${studio.whatsapp}`} external>
+                    WhatsApp
+                  </TextLink>
+                </li>
+              ) : null}
+              <li>
+                <TextLink href={social.instagram} external>
+                  Instagram
+                </TextLink>
+              </li>
+              {social.linkedin ? (
+                <li>
+                  <TextLink href={social.linkedin} external>
+                    LinkedIn
+                  </TextLink>
+                </li>
+              ) : null}
+              <li className="mt-3 text-fg-muted">{locationLine()}</li>
+            </ul>
           </div>
+        </nav>
 
+        <Divider />
+        <div className="type-small flex flex-wrap items-center gap-x-6 gap-y-1 py-6 text-fg-muted">
+          <p>© {new Date().getFullYear()} Populique</p>
+          <ul className="flex flex-wrap items-center gap-x-6">
+            {legal.map((route) => (
+              <li key={route.id}>
+                <TextLink href={route.path}>{route.label}</TextLink>
+              </li>
+            ))}
+            <li>
+              <CookieSettingsButton />
+            </li>
+          </ul>
+          {companyDetails.length > 0 ? <p>{companyDetails.join(" · ")}</p> : null}
+          {availability.show ? <p className="lg:ml-auto">{availability.text}</p> : null}
         </div>
+      </Container>
 
-        <div className="flex flex-col md:flex-row justify-between items-center gap-6 text-sm text-brand-muted">
-          <div>&copy; {new Date().getFullYear()} Populique. All rights reserved.</div>
-          <div className="flex gap-6">
-            <Link href="/privacy" className="hover:text-brand-text transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-brand-text transition-colors">Terms of Service</Link>
-          </div>
+      <Container className="pb-6 lg:pb-8">
+        <div aria-hidden="true">
+          <Logo className="block h-auto w-full" />
         </div>
-      </div>
+      </Container>
     </footer>
   );
 }

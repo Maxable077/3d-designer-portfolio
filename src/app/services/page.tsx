@@ -1,186 +1,95 @@
-import { AnimatedSection } from "@/components/AnimatedSection";
-import { MagneticButton } from "@/components/MagneticButton";
-import { PageHero } from "@/components/PageHero";
-import { JsonLd } from "@/components/JsonLd";
-import { createPageMetadata, faqPageJsonLd, PAGE_SEO } from "@/lib/seo";
-import Link from "next/link";
-import { ArrowRight, CheckCircle2, MonitorPlay, Layers, Zap, Ruler } from "lucide-react";
-import { FAQAccordion } from "@/components/FAQAccordion";
-import { ImagePlaceholder } from "@/components/ImagePlaceholder";
-import { faqs } from "@/data/services";
-import Image from "next/image";
+import { SmartImage } from "@/components/media/SmartImage";
+import { SIZES } from "@/components/media/sizes";
+import { CgiOrPhotoshoot } from "@/components/sections/CgiOrPhotoshoot";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { NextStep } from "@/components/sections/NextStep";
+import { ProcessSteps } from "@/components/sections/ProcessSteps";
+import { DestinationsStrip } from "@/components/services/DestinationsStrip";
+import { coverFactor, ServiceBlock, serviceExampleCaption } from "@/components/services/ServiceBlock";
+import { ServiceExtras } from "@/components/services/ServiceExtras";
+import {
+  ServiceShowcase,
+  type ServiceShowcaseItem,
+  type ServiceShowcaseRatio,
+} from "@/components/services/ServiceShowcase";
+import { ButtonLink } from "@/components/ui/Button";
+import { Container } from "@/components/ui/Container";
+import { PageHero } from "@/components/ui/PageHero";
+import { Section } from "@/components/ui/Section";
+import { VisuallyHidden } from "@/components/ui/VisuallyHidden";
+import { MAIN_CTA } from "@/data/navigation";
+import { services, type Service } from "@/data/services";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = createPageMetadata({
-  title: PAGE_SEO.services.title,
-  description: PAGE_SEO.services.description,
-  path: "/services",
-});
+export const metadata = staticPageMetadata("services");
+
+const FRAME_RATIO: Record<ServiceShowcaseRatio, number> = { "4/5": 4 / 5, "4/3": 4 / 3 };
+
+// SIZES.five (the frame's column), widened by how far object-cover draws the file past the frame.
+function frameSizes(src: string, ratio: ServiceShowcaseRatio): string {
+  const wide = coverFactor(src, FRAME_RATIO[ratio]);
+  if (wide === 1) return SIZES.five;
+  return `(min-width: 1680px) ${Math.ceil(633 * wide)}px, (min-width: 1024px) ${Math.ceil(38 * wide)}vw, 92vw`;
+}
+
+function showcaseItem(service: Service): ServiceShowcaseItem {
+  const example = service.example;
+  // The film still is a wide frame of the film; a 4/5 crop would enlarge it past its pixel size.
+  const ratio: ServiceShowcaseRatio = example?.isFilm ? "4/3" : "4/5";
+
+  return {
+    id: service.id,
+    alt: example?.alt ?? "",
+    caption: serviceExampleCaption(service),
+    ratio,
+    media: example ? (
+      <SmartImage
+        src={example.src}
+        alt={example.alt}
+        sizes={frameSizes(example.src, ratio)}
+        fill
+        className="object-cover"
+      />
+    ) : null,
+    block: <ServiceBlock service={service} />,
+  };
+}
 
 export default function ServicesPage() {
-  const benefits = [
-    { icon: MonitorPlay, title: "Photorealistic Quality", desc: "Pixel-perfect rendering that is indistinguishable from traditional photography." },
-    { icon: Layers, title: "Endless Flexibility", desc: "Change colors, materials, or angles at any point without reshooting." },
-    { icon: Zap, title: "Fast Turnarounds", desc: "Predictable timelines without relying on physical prototypes or shipping." },
-    { icon: Ruler, title: "Absolute Precision", desc: "Based entirely on your CAD data for 100% accurate dimensions." }
-  ];
-
-  const coreServices = [
-    {
-      title: "3D Modeling & Texturing",
-      subtitle: "The Foundation",
-      desc: "We turn your sketches, CAD files, or reference photos into highly optimized, production-ready 3D models. Paired with bespoke material texturing for flawless photorealism.",
-      image: "modeling"
-    },
-    {
-      title: "Product Images",
-      subtitle: "Visual Impact",
-      desc: "From clean, perfectly lit white-background silo shots to fully designed, luxurious lifestyle scenes. We craft visuals that highlight craftsmanship and boost engagement.",
-      image: "images"
-    },
-    {
-      title: "Product Animation",
-      subtitle: "Motion & Mechanics",
-      desc: "Bring your furniture and products to life with expert 3D animation. Perfect for showcasing exploded views, mechanical features, or captivating social media campaigns.",
-      video: "animation"
-    },
-    {
-      title: "Interactive Content",
-      subtitle: "Immersive Experiences",
-      desc: "Step into the future with web-ready AR models and 360° interactive product spins. Let your customers explore every angle before they buy.",
-      video: "interactive"
-    }
-  ];
+  const primaryServices = services.filter((service) => service.emphasis === "primary");
 
   return (
     <>
-      <JsonLd data={faqPageJsonLd(faqs)} />
-    <div className="flex flex-col w-full bg-brand-bg">
       <PageHero
-        align="left"
-        eyebrow="3D Render Services"
-        title={
-          <>
-            Visuals that drive <span className="italic opacity-90">impact.</span>
-          </>
+        size="standard"
+        label="Services"
+        titleLines={["Images for every place", "your product is sold."]}
+        intro="Product CGI for brands and makers: packshots, lifestyle scenes, detail images and product films, made from your CAD files, sketches or photos."
+        actions={
+          <ButtonLink href={MAIN_CTA.href} size="lg">
+            {MAIN_CTA.label}
+          </ButtonLink>
         }
-        description="We replace expensive physical photoshoots with scalable, flexible, and photorealistic 3D rendering systems."
-      >
-        <MagneticButton>
-          <Link
-            href="/contact"
-            className="inline-flex items-center justify-center rounded-full bg-brand-bg text-brand-text px-8 py-5 text-lg font-medium transition-transform hover:scale-[1.02] active:scale-95"
-          >
-            Request a quote <ArrowRight className="w-5 h-5 ml-2" />
-          </Link>
-        </MagneticButton>
-      </PageHero>
+      />
 
-      {/* Benefits Grid */}
-      <section className="py-24 md:py-32 px-6 max-w-7xl mx-auto w-full -mt-20 relative z-30">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 bg-brand-bg-alt rounded-3xl p-8 md:p-12 border border-brand-accent/20 shadow-2xl">
-          {benefits.map((benefit, i) => (
-            <AnimatedSection key={i} delay={i * 0.1} className="flex flex-col gap-4">
-              <benefit.icon className="w-10 h-10 text-brand-text mb-2" strokeWidth={1.5} />
-              <h3 className="text-xl font-medium tracking-tight">{benefit.title}</h3>
-              <p className="text-brand-muted text-sm leading-relaxed">{benefit.desc}</p>
-            </AnimatedSection>
-          ))}
-        </div>
-      </section>
+      <Section tone="light" spaceTop="none">
+        <Container>
+          <VisuallyHidden as="h2">What we make</VisuallyHidden>
+          <ServiceShowcase items={primaryServices.map(showcaseItem)} />
+          <ServiceExtras className="mt-stack" />
+        </Container>
+      </Section>
 
-      {/* Alternating Z-Pattern Services */}
-      <section className="py-20 md:py-32 px-6 max-w-7xl mx-auto w-full flex flex-col gap-32 md:gap-48">
-        {coreServices.map((service, index) => {
-          const isReversed = index % 2 !== 0;
-          return (
-            <div key={index} className={`flex flex-col ${isReversed ? 'lg:flex-row-reverse' : 'lg:flex-row'} gap-12 lg:gap-24 items-center`}>
-              {/* Text Side */}
-              <div className="flex-1 w-full flex flex-col gap-6">
-                <AnimatedSection>
-                  <p className="text-sm uppercase tracking-widest text-brand-muted font-medium mb-2">{service.subtitle}</p>
-                  <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-6">{service.title}</h2>
-                  <p className="text-lg text-brand-muted leading-relaxed mb-8">{service.desc}</p>
-                  <ul className="flex flex-col gap-3 mb-10">
-                    <li className="flex items-center gap-3 text-brand-text"><CheckCircle2 className="w-5 h-5 text-brand-accent" /> High Resolution Output</li>
-                    <li className="flex items-center gap-3 text-brand-text"><CheckCircle2 className="w-5 h-5 text-brand-accent" /> Perfect Material Accuracy</li>
-                    <li className="flex items-center gap-3 text-brand-text"><CheckCircle2 className="w-5 h-5 text-brand-accent" /> Ready for Web & Print</li>
-                  </ul>
-                  <MagneticButton strength={0.1}>
-                    <Link
-                      href="/work"
-                      className="inline-flex items-center justify-center rounded-full border border-brand-accent text-brand-text hover:bg-brand-text hover:text-brand-bg px-8 py-4 text-sm font-medium transition-colors"
-                    >
-                      See examples
-                    </Link>
-                  </MagneticButton>
-                </AnimatedSection>
-              </div>
-              
-              {/* Image Side */}
-              <div className="flex-1 w-full">
-                <AnimatedSection delay={0.2} className="relative aspect-[4/5] md:aspect-[3/2] lg:aspect-square w-full rounded-[2rem] overflow-hidden bg-brand-bg-alt shadow-2xl border border-brand-accent/10">
-                  {service.video ? (
-                    <video
-                      src={`/service_${service.video}.mp4`}
-                      autoPlay
-                      loop
-                      muted
-                      playsInline
-                      className="object-cover w-full h-full transform transition-transform duration-700 hover:scale-105"
-                    />
-                  ) : (
-                    <Image 
-                      src={`/service_${service.image}.png`} 
-                      alt={service.title}
-                      fill
-                      className="object-cover transition-transform duration-700 hover:scale-105"
-                    />
-                  )}
-                </AnimatedSection>
-              </div>
-            </div>
-          );
-        })}
-      </section>
+      <DestinationsStrip />
 
-      {/* FAQ Section */}
-      <section className="w-full bg-brand-bg-alt relative z-20 rounded-t-[3rem] md:rounded-t-[5vw] border-t border-brand-accent/20 py-32 mt-20">
-        <div className="max-w-4xl mx-auto px-6 w-full">
-          <AnimatedSection className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-              Common Questions
-            </h2>
-            <p className="text-lg text-brand-muted max-w-2xl mx-auto">
-              Everything you need to know about pricing, deliverables, and the process.
-            </p>
-          </AnimatedSection>
-          
-          <AnimatedSection delay={0.2}>
-            <FAQAccordion />
-          </AnimatedSection>
-        </div>
-      </section>
+      <CgiOrPhotoshoot id="cgi-or-photoshoot" />
 
-      {/* Bottom CTA */}
-      <section className="w-full bg-brand-bg relative z-20 pt-32 pb-48 -mt-10 rounded-t-[3rem] md:rounded-t-[5vw]">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <AnimatedSection className="flex flex-col items-center gap-10">
-            <h2 className="text-5xl md:text-7xl font-medium tracking-tight leading-tight">
-              Ready to upgrade your visuals?
-            </h2>
-            <MagneticButton>
-              <Link
-                href="/contact"
-                className="inline-flex items-center gap-2 justify-center rounded-full bg-brand-text text-brand-bg px-10 py-6 text-lg font-medium transition-transform hover:scale-[1.02] active:scale-95"
-              >
-                Start your project <ArrowRight className="w-5 h-5 ml-2" />
-              </Link>
-            </MagneticButton>
-          </AnimatedSection>
-        </div>
-      </section>
+      <ProcessSteps detail="full" progressLine tone="alt" />
 
-    </div>
+      {/* The one page that emits the FAQ as structured data. */}
+      <FaqSection page="services" jsonLd />
+
+      <NextStep label="Next" title="See the work" href="/work" />
     </>
   );
 }

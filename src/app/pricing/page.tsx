@@ -1,45 +1,77 @@
-import { AnimatedSection } from "@/components/AnimatedSection";
-import { PageHero } from "@/components/PageHero";
-import { PricingCalculator } from "@/components/PricingCalculator";
-import { FAQAccordion } from "@/components/FAQAccordion";
-import { createPageMetadata, PAGE_SEO } from "@/lib/seo";
+import { BriefBuilder } from "@/components/pricing/BriefBuilder";
+import { briefBuilderProps } from "@/components/pricing/brief-props";
+import { PackageCards } from "@/components/pricing/PackageCards";
+import { FaqSection } from "@/components/sections/FaqSection";
+import { NextStep } from "@/components/sections/NextStep";
+import { Container } from "@/components/ui/Container";
+import { SectionHeading } from "@/components/ui/Heading";
+import { PageHero } from "@/components/ui/PageHero";
+import { Section } from "@/components/ui/Section";
+import { hasRealPrices } from "@/data/pricing";
+import { staticPageMetadata } from "@/lib/seo";
 
-export const metadata = createPageMetadata({
-  title: PAGE_SEO.pricing.title,
-  description: PAGE_SEO.pricing.description,
-  path: "/pricing",
-});
+// Title and description follow hasRealPrices(): "Send a brief" until every package has a price.
+export const metadata = staticPageMetadata("pricing");
+
+const BRIEF_HEADING_ID = "brief-title";
+
+// Until every package has a real price the page is the project brief: no cards, no "from" wording.
+const COPY = {
+  brief: {
+    label: "Brief",
+    title: "Tell us what you need.",
+    intro:
+      "Answer a few questions and send them with your name and email. We reply with a quote for your project.",
+  },
+  pricing: {
+    label: "Pricing",
+    title: "Clear starting points.",
+    intro: "Three ways to start. Every project is still quoted from your brief.",
+  },
+} as const;
 
 export default function PricingPage() {
+  const priced = hasRealPrices();
+  const copy = priced ? COPY.pricing : COPY.brief;
+
   return (
-    <div className="flex flex-col bg-brand-bg text-brand-text min-h-screen pb-24">
-      <PageHero
-        eyebrow="Pricing"
-        title={
-          <>
-            Create your <span className="italic opacity-90">product detail page</span>
-          </>
-        }
-        description="Estimate your 3D rendering project in minutes. Select model complexity, lifestyle settings, and optional AR. Get a full pricing breakdown — fast and transparent."
-      />
+    <>
+      <PageHero size="standard" label={copy.label} titleLines={[copy.title]} intro={copy.intro} />
 
-      {/* The Calculator Module */}
-      <section className="px-6 w-full max-w-[1400px] mx-auto mb-32 pt-10 md:pt-16 relative z-30">
-        <AnimatedSection delay={0.2} className="bg-brand-bg-alt/50 border border-brand-accent/20 rounded-[3rem] p-6 md:p-16 w-full shadow-2xl">
-          <PricingCalculator />
-        </AnimatedSection>
-      </section>
+      {priced ? (
+        <Section tone="light" spaceTop="none" aria-label="Packages">
+          <Container>
+            <PackageCards />
+          </Container>
+        </Section>
+      ) : null}
 
-      {/* FAQ specific to pricing */}
-      <section className="px-6 max-w-4xl mx-auto w-full border-t border-brand-accent/20 pt-24">
-        <AnimatedSection className="text-center mb-16">
-          <h2 className="text-3xl font-bold tracking-tight mb-4">Pricing FAQ</h2>
-          <p className="text-brand-muted">Common questions about our billing and delivery process.</p>
-        </AnimatedSection>
-        <AnimatedSection delay={0.1}>
-          <FAQAccordion />
-        </AnimatedSection>
-      </section>
-    </div>
+      <Section
+        id="brief"
+        tone="alt"
+        hideActionBar
+        aria-labelledby={priced ? BRIEF_HEADING_ID : undefined}
+        aria-label={priced ? undefined : "Brief builder"}
+      >
+        <Container>
+          <div className="grid-site gap-y-stack">
+            {priced ? (
+              <SectionHeading
+                title="Or build your own brief"
+                titleId={BRIEF_HEADING_ID}
+                className="col-span-full"
+              />
+            ) : null}
+            <div className="col-span-full lg:col-span-8">
+              <BriefBuilder {...briefBuilderProps()} />
+            </div>
+          </div>
+        </Container>
+      </Section>
+
+      {/* FAQ structured data is emitted on /services only. */}
+      <FaqSection page="pricing" jsonLd={false} />
+      <NextStep label="Next" title="See the work" href="/work" />
+    </>
   );
 }

@@ -6,7 +6,17 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "remotion:studio": "remotion studio src/remotion/index.ts",
+    "remotion:render:process": "remotion render src/remotion/index.ts PopuliqueProcess out/populique-process.mp4",
+    "remotion:render:process:preview": "remotion render src/remotion/index.ts PopuliqueProcess out/populique-process-preview.mp4 --frames=0-300",
+    "social:setup": "node tools/social-post/cli.mjs setup",
+    "social:channels": "node tools/social-post/cli.mjs channels",
+    "social:post": "node tools/social-post/cli.mjs post",
+    "dispatch:setup": "node tools/open-dispatch/cli.mjs setup",
+    "dispatch:health": "node tools/open-dispatch/cli.mjs health",
+    "dispatch:post": "node tools/open-dispatch/cli.mjs post",
+    "dispatch:instagram": "node tools/open-dispatch/setup-instagram.mjs"
   },
   "dependencies": {
     "@remotion/player": "^4.0.477",
@@ -14,7 +24,7 @@
     "clsx": "^2.1.1",
     "framer-motion": "^12.40.0",
     "lucide-react": "^1.17.0",
-    "next": "16.2.9",
+    "next": "16.5.1",
     "react": "19.2.4",
     "react-dom": "19.2.4",
     "remotion": "^4.0.477",
@@ -24,13 +34,20 @@
     "tailwind-merge": "^3.6.0"
   },
   "devDependencies": {
+    "@remotion/cli": "^4.0.477",
+    "@remotion/tailwind-v4": "^4.0.477",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.9",
+    "eslint-config-next": "16.5.1",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true,
+    "sharp@0.34.5": true,
+    "unrs-resolver@1.12.2": true
   }
 }

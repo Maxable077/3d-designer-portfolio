@@ -1,92 +1,639 @@
 @import "tailwindcss";
 
-@theme {
-  --color-brand-bg: #FAF9F6;
-  --color-brand-bg-alt: #F5F5F0;
-  --color-brand-text: #1C1C1C;
-  --color-brand-muted: #666666;
-  --color-brand-accent: #E8EBE9;
-  
+/* ------------------------------------------------------------------
+   Tokens (DESIGN.md section 2). "static" keeps every variable in the
+   output, so tokens also resolve inside inline styles and motion code.
+   ------------------------------------------------------------------ */
+
+@theme static {
+  /* core colours */
+  --color-ink: #1C1C1C;
+  --color-ink-2: #262624;
+  --color-paper: #FAF9F6;
+  --color-paper-2: #F0EEE8;
+  --color-muted: #6B6862;
+  --color-line: rgb(28 28 28 / 0.12);
+  --color-line-strong: #8A867F;
+  --color-on-dark: #FAF9F6;
+  --color-on-dark-muted: #A8A49C;
+  --color-line-on-dark: rgb(250 249 246 / 0.16);
+  --color-danger: #A3271B;
+
+  /* fonts */
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), Georgia, "Times New Roman", serif;
+
+  /* spacing */
+  --spacing-section: clamp(5rem, 3.563rem + 6.13vw, 10rem);
+  --spacing-section-sm: clamp(3.5rem, 2.782rem + 3.07vw, 6rem);
+  --spacing-stack: clamp(2.5rem, 2.069rem + 1.84vw, 4rem);
+  --spacing-gutter: clamp(1.25rem, 0.46rem + 3.37vw, 4rem);
+  --spacing-gap: clamp(1rem, 0.856rem + 0.61vw, 1.5rem);
+
+  /* containers */
+  --container-site: 105rem;
+  --container-narrow: 60rem;
+  --container-text: 42.5rem;
+
+  /* radii (buttons and tags use rounded-full) */
+  --radius-image: 0.375rem;
+  --radius-field: 0.5rem;
+  --radius-card: 0.75rem;
+  --radius-section: clamp(1.5rem, 3vw, 3rem);
+
+  --shadow-float: 0 1px 2px rgb(28 28 28 / 0.06), 0 12px 32px -8px rgb(28 28 28 / 0.18);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Contextual tokens follow the nearest data-tone. */
+:root,
+[data-tone="light"] {
+  --surface: var(--color-paper);
+  --surface-2: var(--color-paper-2);
+  --fg: var(--color-ink);
+  --fg-muted: var(--color-muted);
+  --hairline: var(--color-line);
+  --field-border: var(--color-line-strong);
+  --focus: var(--color-ink);
+}
+
+[data-tone="alt"] {
+  --surface: var(--color-paper-2);
+  --surface-2: var(--color-paper);
+  --fg: var(--color-ink);
+  --fg-muted: var(--color-muted);
+  --hairline: var(--color-line);
+  --field-border: var(--color-line-strong);
+  --focus: var(--color-ink);
+}
+
+[data-tone="dark"] {
+  --surface: var(--color-ink);
+  --surface-2: var(--color-ink-2);
+  --fg: var(--color-on-dark);
+  --fg-muted: var(--color-on-dark-muted);
+  --hairline: var(--color-line-on-dark);
+  --field-border: rgb(250 249 246 / 0.5);
+  --focus: var(--color-on-dark);
+}
+
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-hairline: var(--hairline);
+  --color-field: var(--field-border);
+  --color-focus: var(--focus);
 }
 
 :root {
-  --background: var(--color-brand-bg);
-  --foreground: var(--color-brand-text);
+  --header-h: 4rem;
+  --dur-micro: 200ms;
+  --dur-base: 400ms;
+  --dur-slow: 800ms;
+  --dur-slower: 1200ms;
+  --dur-hero: 900ms;
+  --z-raised: 10;
+  --z-action-bar: 40;
+  --z-header: 50;
+  --z-menu: 60;
+  --z-cookie: 70;
+  --z-lightbox: 80;
+  --z-skip: 100;
 }
 
-@media (prefers-color-scheme: dark) {
+@media (min-width: 64rem) {
   :root {
-    --background: var(--color-brand-bg);
-    --foreground: var(--color-brand-text);
+    --header-h: 4.5rem;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+
+@layer base {
+  html {
+    font-optical-sizing: auto;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  strong,
+  b {
+    font-weight: 500;
+  }
 }
 
+/* Ink and paper-2, flipped on dark so a selection is visible on every surface. */
 ::selection {
-  background-color: var(--color-brand-text);
-  color: var(--color-brand-bg);
+  background-color: var(--color-ink);
+  color: var(--color-paper-2);
 }
 
-.legal-content {
-  display: flex;
-  flex-direction: column;
-  gap: 2.5rem;
-  color: var(--color-brand-muted);
-  font-size: 1.0625rem;
-  line-height: 1.75;
+[data-tone="dark"]::selection,
+[data-tone="dark"] ::selection {
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
 }
 
-.legal-content section {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
+[data-tone="dark"] :is([data-tone="light"], [data-tone="alt"])::selection,
+[data-tone="dark"] :is([data-tone="light"], [data-tone="alt"]) ::selection {
+  background-color: var(--color-ink);
+  color: var(--color-paper-2);
 }
 
-.legal-content h2 {
-  color: var(--color-brand-text);
-  font-size: 1.375rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 1.3;
+/* Unlayered on purpose: no utility (outline-none and friends) can remove the focus ring. */
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
-.legal-content p {
-  margin: 0;
+/* The skip-link target is the whole page: a ring around it says nothing. */
+main[tabindex="-1"]:focus-visible {
+  outline: none;
 }
 
-.legal-content ul {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin: 0;
-  padding-left: 1.25rem;
-  list-style: disc;
+/* Footer closing block is hidden on pages that carry the marker (DESIGN.md 8.6). */
+body:has([data-no-closing-cta]) [data-closing-cta] {
+  display: none;
 }
 
-.legal-content li {
-  padding-left: 0.25rem;
+/* Brief builder (DESIGN.md 11.5): the server HTML holds every step. With scripting the
+   steps other than the active one are hidden from the first paint, so nothing jumps at
+   hydration; without scripting all steps stay visible as one long form. */
+@media (scripting: enabled) {
+  [data-brief-step]:not([data-active]) {
+    display: none;
+  }
 }
 
-.legal-content a {
-  color: var(--color-brand-text);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  transition: opacity 0.2s ease;
+/* ------------------------------------------------------------------
+   Keyframes
+   ------------------------------------------------------------------ */
+
+@keyframes line-rise {
+  from {
+    transform: translateY(105%);
+  }
+  to {
+    transform: translateY(0);
+  }
 }
 
-.legal-content a:hover {
-  opacity: 0.7;
+@keyframes soft-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.legal-content strong {
-  color: var(--color-brand-text);
-  font-weight: 500;
+@keyframes link-redraw {
+  from {
+    text-decoration-color: transparent;
+  }
+  to {
+    text-decoration-color: currentColor;
+  }
+}
+
+/* For the Marquee primitive: the track holds its children twice. */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Components: type scale, grid, first-screen heading, micro-interactions.
+   In the components layer so a utility can still override one property.
+   ------------------------------------------------------------------ */
+
+@layer components {
+  /* Type scale (fluid from 375px to 1680px) */
+  .type-display {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.75rem, 1.385rem + 5.82vw, 7.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+
+  .type-h1 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.5rem, 1.638rem + 3.68vw, 5.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+  }
+
+  .type-h2 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: clamp(2.25rem, 1.819rem + 1.84vw, 3.75rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .type-statement {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.25rem, 1.675rem + 2.45vw, 4.25rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  .type-h3 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: clamp(1.375rem, 1.267rem + 0.46vw, 1.75rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+  }
+
+  .type-h4 {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 1.125rem;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .type-lead {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(1.125rem, 1.017rem + 0.46vw, 1.5rem);
+    line-height: 1.45;
+    letter-spacing: -0.01em;
+  }
+
+  .type-body {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: clamp(1rem, 0.982rem + 0.08vw, 1.0625rem);
+    line-height: 1.6;
+    letter-spacing: 0;
+  }
+
+  .type-small {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .type-caption {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    letter-spacing: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .type-label {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .type-button {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 0.9375rem;
+    line-height: 1;
+    letter-spacing: -0.005em;
+  }
+
+  /* Display headings over photos or video must be at least weight 400. */
+  .type-on-image:is(.type-display, .type-h1, .type-h2, .type-statement) {
+    font-weight: 400;
+  }
+
+  /* Page grid: 4 columns on phones, 8 on tablets, 12 on desktop. */
+  .grid-site {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--spacing-gap);
+  }
+
+  @media (min-width: 48rem) {
+    .grid-site {
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .grid-site {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+    }
+  }
+
+  /* First-screen heading: CSS only, so it never waits for JavaScript (DESIGN.md 4.3). */
+  .hero-line {
+    display: block;
+    overflow: clip;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  .hero-line > span {
+    display: block;
+    animation: line-rise var(--dur-hero) var(--ease-out) both;
+    animation-delay: calc(var(--line, 0) * 80ms);
+  }
+
+  .hero-rise {
+    animation: soft-rise var(--dur-slow) var(--ease-out) both;
+    animation-delay: calc(240ms + var(--i, 0) * 80ms);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-line > span,
+    .hero-rise {
+      animation: none;
+    }
+  }
+
+  /* Button: press feedback, disabled state and the label roll. */
+  .btn {
+    transition:
+      scale var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out),
+      border-color var(--dur-micro) var(--ease-out),
+      color var(--dur-micro) var(--ease-out),
+      opacity var(--dur-micro) var(--ease-out);
+  }
+
+  /* Mirrors SCALE.press in src/lib/motion.ts. */
+  .btn:active {
+    scale: 0.98;
+  }
+
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .btn-roll {
+    position: relative;
+    display: block;
+    overflow: clip;
+  }
+
+  /* The padding keeps descenders inside the clipped box (line-height is 1). */
+  .btn-roll > span {
+    display: block;
+    padding-block: 0.3em;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .btn-roll > span + span {
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+  }
+
+  @media (hover: hover) {
+    .btn:hover .btn-roll > span {
+      transform: translateY(-100%);
+    }
+  }
+
+  /* Press feedback for cards that are one link (DESIGN.md 4.2 rule 10). Mirrors SCALE.press. */
+  .card-press {
+    transition: scale var(--dur-micro) var(--ease-out);
+  }
+
+  .card-press:active {
+    scale: 0.98;
+  }
+
+  /* StickyStack (DESIGN.md 4.5): pure CSS, so the cards stack without JavaScript. Only on
+     screens wide and tall enough for a full card; the condition mirrors MEDIA.tallDesktop
+     in src/lib/motion.ts. --stack-index and --stack-count are set inline per item. */
+  @media (min-width: 1024px) and (min-height: 720px) and (prefers-reduced-motion: no-preference) {
+    .sticky-stack-item {
+      position: sticky;
+      top: calc(var(--header-h) + 1.5rem + var(--stack-index, 0) * 1rem);
+      height: min(40rem, calc(100svh - var(--header-h) - 3rem - (var(--stack-count, 1) - 1) * 1rem));
+    }
+
+    .sticky-stack-layer {
+      height: 100%;
+    }
+  }
+
+  /* Text link: a 1px line that draws from the left. Not positioned on purpose: cards
+     stretch the link's ::before over the whole card, measured from the card itself. */
+  .text-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4em;
+    cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .text-link {
+      min-height: 2.75rem;
+    }
+  }
+
+  .link-line {
+    position: relative;
+    display: inline-block;
+  }
+
+  .link-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -0.2em;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .text-link:focus-visible .link-line::after,
+  .text-link[aria-current="page"] .link-line::after,
+  .link-line-group:focus-visible .link-line::after {
+    transform: scaleX(1);
+  }
+
+  @media (hover: hover) {
+    .text-link:hover .link-line::after,
+    .link-line-group:hover .link-line::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* Links inside sentences: a permanent underline that redraws on hover. */
+  .text-link-inline {
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+    text-decoration-color: currentColor;
+  }
+
+  @media (hover: hover) {
+    .text-link-inline:hover {
+      animation: link-redraw var(--dur-base) var(--ease-out);
+    }
+  }
+
+  /* Legal pages */
+  .legal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+    color: var(--fg-muted);
+    font-size: clamp(1rem, 0.982rem + 0.08vw, 1.0625rem);
+    line-height: 1.6;
+  }
+
+  .legal-content section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .legal-content h2 {
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: clamp(1.375rem, 1.267rem + 0.46vw, 1.75rem);
+    font-weight: 500;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
+  }
+
+  .legal-content h3 {
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .legal-content p {
+    margin: 0;
+  }
+
+  .legal-content ul,
+  .legal-content ol {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
+  .legal-content ul {
+    list-style: disc;
+  }
+
+  .legal-content ol {
+    list-style: decimal;
+  }
+
+  .legal-content li {
+    padding-left: 0.25rem;
+  }
+
+  .legal-content a {
+    color: var(--fg);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+
+  @media (hover: hover) {
+    .legal-content a:hover {
+      animation: link-redraw var(--dur-base) var(--ease-out);
+    }
+  }
+
+  .legal-content strong {
+    color: var(--fg);
+    font-weight: 500;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reduced motion and print
+   ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  /* Whatever still transitions (colour, opacity) takes at most 200ms. */
+  :root {
+    --dur-base: 200ms;
+    --dur-slow: 200ms;
+    --dur-slower: 200ms;
+    --dur-hero: 200ms;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-property: color, background-color, border-color, outline-color,
+      text-decoration-color, fill, stroke, opacity !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+
+  [class*="duration-"] {
+    transition-duration: min(var(--tw-duration, 200ms), 200ms) !important;
+  }
+}
+
+/* data-reveal sits on the revealed element, data-reveal-part on its animated children
+   (stagger items, text lines, the image layer, fill words). */
+@media print {
+  [data-reveal],
+  [data-reveal-part] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

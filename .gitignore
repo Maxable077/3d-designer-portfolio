@@ -33,6 +33,13 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# local credentials (LinkedIn, etc.)
+.credentials/
+
+# social-post MCP tool deps
+/tools/social-post/node_modules/
+/tools/open-dispatch/node_modules/
+
 # vercel
 .vercel
 

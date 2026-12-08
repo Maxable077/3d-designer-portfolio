@@ -12,6 +12,10 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Not part of the website: local experiments, skills and helper tools.
+    "scratch/**",
+    "skills/**",
+    "tools/**",
   ]),
 ]);
 

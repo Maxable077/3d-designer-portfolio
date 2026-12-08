@@ -1,227 +1,173 @@
-export type ServiceFamily = {
-  title: string;
-  eyebrow: string;
+// ---------------------------------------------------------------------------
+// The one service taxonomy, in buyer words. Header, home, services page, studio
+// page and the brief builder all read this list.
+// ---------------------------------------------------------------------------
+
+export type ServiceId = "packshots" | "lifestyle" | "details" | "films" | "model";
+
+export type Service = {
+  id: ServiceId;
+  name: string;
+  short: string;
   description: string;
-  audience: string;
-  outputs: string[];
-  imageUrl: string;
-  imageAlt: string;
-  imagePosition?: string;
-  href: string;
+  youSend: string[];
+  youGet: string[];
+  example: { src: string; alt: string; projectSlug: string; isFilm: boolean } | null;
+  emphasis: "primary" | "secondary";
 };
 
-export type Deliverable = {
-  title: string;
-  description: string;
-  detail: string;
-  useCase: string;
-  formats: string;
-};
+// Same path as HERO_MEDIA.poster in src/data/media.ts. Written out here because this
+// file is also read by client components and media.ts must stay on the server.
+const FILM_POSTER = "/media/hero-aurora-v1-poster.jpg";
 
-export type ProcessStep = {
-  step: string;
-  title: string;
-  description: string;
-};
-
-export type FaqItem = {
-  question: string;
-  answer: string;
-};
-
-export type ProofPoint = {
-  stat: string;
-  title: string;
-  description: string;
-};
-
-export type WorkflowProof = {
-  title: string;
-  description: string;
-  evidence: string;
-};
-
-export const serviceFamilies: ServiceFamily[] = [
+export const services: Service[] = [
   {
-    title: "Furniture & interiors",
-    eyebrow: "Warm materials",
+    id: "packshots",
+    name: "Packshots",
+    short: "Clean product images on a plain background, for product pages and marketplaces.",
     description:
-      "Furniture, kitchen and interior visuals with calm styling, believable scale and premium material direction.",
-    audience: "Furniture makers, interior brands and designers who need product imagery without arranging a physical shoot.",
-    outputs: ["Lifestyle scenes", "Material close-ups", "Room compositions", "Catalogue images"],
-    imageUrl: "/service-furniture-interiors-clean.png",
-    imageAlt: "Unbranded lounge chair in a calm modern interior with soft daylight.",
-    imagePosition: "52% center",
-    href: "/work/forma-chair",
+      "Your product on a white or neutral background, shown clearly enough to be inspected before anyone reads the page. Front, side, detail and product-family views are set up the same way, so a whole range looks like it belongs together.",
+    youSend: [
+      "CAD files, technical drawings or reference photos with dimensions",
+      "The views and background colours you need",
+    ],
+    youGet: [
+      "Front, side, detail and product-family views",
+      "PNG and JPG files, including crops with a transparent background",
+    ],
+    example: {
+      src: "/project-nova-ecommerce.png",
+      alt: "Frosted glass dropper bottle and cream jar with brass caps on a plain white background",
+      projectSlug: "nova-pack",
+      isFilm: false,
+    },
+    emphasis: "primary",
   },
   {
-    title: "Product & appliances",
-    eyebrow: "Hero visuals",
+    id: "lifestyle",
+    name: "Lifestyle scenes",
+    short: "Your product in a setting that fits it: a kitchen, a living room, a shelf.",
     description:
-      "Clean product renders for launch pages, portfolios, investor decks and sales presentations.",
-    audience: "Product teams and makers who need precise visuals before photography, tooling or launch production is ready.",
-    outputs: ["Hero images", "White-background renders", "Feature frames", "Pitch visuals"],
-    imageUrl: "/service-product-appliances-clean.png",
-    imageAlt: "Unbranded compact appliance rendered on a clean neutral studio background.",
-    imagePosition: "50% center",
-    href: "/work/aurora-espresso",
+      "Your product shown in use, in a room, a studio set or on a tabletop. These are the images for launches, website headers, lookbooks and social campaigns, made without arranging a location or a physical shoot.",
+    youSend: [
+      "CAD files, technical drawings or reference photos of the product",
+      "A moodboard or references for the setting",
+    ],
+    youGet: [
+      "Scenes with your product in a setting that suits it",
+      "Wide, square and vertical crops of each scene",
+    ],
+    example: {
+      src: "/project-forma-interior.png",
+      alt: "Lounge chair with a walnut frame and light upholstery in a calm room with plaster walls",
+      projectSlug: "forma-chair",
+      isFilm: false,
+    },
+    emphasis: "primary",
   },
   {
-    title: "Lighting & decor",
-    eyebrow: "Glow studies",
+    id: "details",
+    name: "Detail images",
+    short: "Close-ups of materials, finishes and the parts worth a second look.",
     description:
-      "Lighting objects, decor pieces and material close-ups where reflection, texture and atmosphere matter.",
-    audience: "Lighting and decor brands that need to show glow, materials and atmosphere in controlled visual settings.",
-    outputs: ["Glow renders", "Ambient scenes", "Detail crops", "Material studies"],
-    imageUrl: "/service-lighting-decor-clean.png",
-    imageAlt: "Warm sculptural table lamp on a minimal textured interior surface.",
-    imagePosition: "58% center",
-    href: "/work/luma-light",
+      "Close-ups that show materials, proportions and how the parts of a product fit together. They explain in one image what would otherwise take a paragraph of technical copy.",
+    youSend: [
+      "The same files as for your other images",
+      "Material references: photos, sketches or a moodboard",
+    ],
+    youGet: [
+      "Close-up stills of materials, finishes and parts",
+      "Labelled frames for product pages and presentations",
+    ],
+    example: {
+      src: "/project-aurora-gauge.png",
+      alt: "Close-up of a round pressure gauge set into the brushed-steel front of an espresso machine",
+      projectSlug: "aurora-espresso",
+      isFilm: false,
+    },
+    emphasis: "primary",
   },
   {
-    title: "Packaging & e-commerce",
-    eyebrow: "Product systems",
+    id: "films",
+    name: "Product films",
+    short: "Short, looping films for product pages, ads and social.",
     description:
-      "Consistent product sets for white-background shots, detail crops, campaign imagery and social assets.",
-    audience: "Brands that need one product model to become shop images, campaign scenes and reusable launch assets.",
-    outputs: ["Product lineups", "Silo images", "Social crops", "Campaign visuals"],
-    imageUrl: "/service-packaging-ecommerce-clean.png",
-    imageAlt: "Blank premium packaging lineup on a bright e-commerce studio background.",
-    imagePosition: "50% center",
-    href: "/work/nova-pack",
+      "Short product loops and reveals for websites, presentations and social media. Typical films are a turntable, a change of material or a look at how a mechanism works.",
+    youSend: [
+      "CAD files, technical drawings or reference photos of the product",
+      "Where the film will be shown and the formats you need",
+    ],
+    youGet: ["A short film as an MP4 file", "Silent loops for the web and vertical versions for social"],
+    example: {
+      src: FILM_POSTER,
+      alt: "Still from a product film: a brushed-steel espresso machine in close-up, with a pressure gauge and a walnut-handled portafilter",
+      projectSlug: "aurora-espresso",
+      isFilm: true,
+    },
+    emphasis: "primary",
+  },
+  {
+    id: "model",
+    name: "3D model",
+    short: "A digital model of your product, ready to be used again for new images.",
+    description:
+      "Your product built as a digital model from CAD files, drawings or photos, or your existing model cleaned up and given materials. Once it exists, it can be used again for packshots, lifestyle scenes, close-ups and film frames.",
+    youSend: ["CAD files (STEP, IGES or Fusion 360), technical drawings, or reference photos with dimensions"],
+    youGet: ["A cleaned-up model with materials, ready for new images"],
+    example: null,
+    emphasis: "secondary",
   },
 ];
 
-export const deliverables: Deliverable[] = [
+export const onRequestExtras: string[] = ["360° views", "AR-ready files (glTF, USDZ)"];
+
+export const imageDestinations: string[] = [
+  "Product pages",
+  "Marketplaces",
+  "Campaigns",
+  "Social",
+  "Print",
+  "Presentations",
+];
+
+export type ComparisonRow = { topic: string; cgi: string; photoshoot: string };
+
+export const cgiComparison: ComparisonRow[] = [
   {
-    title: "Silo renders",
-    description: "White or neutral background product images for shop pages, marketplaces and catalogues.",
-    detail: "Front, side, detail and product-family views.",
-    useCase: "Best when the product needs to be inspected clearly before a customer reads the page.",
-    formats: "PNG, JPG, transparent-background crops",
+    topic: "A product that does not exist yet",
+    cgi: "Can be shown from CAD files, drawings or sketches, before there is a sample.",
+    photoshoot: "Needs a finished sample or prototype in front of the camera.",
   },
   {
-    title: "Lifestyle scenes",
-    description: "Contextual room, studio or tabletop scenes that show the product in use.",
-    detail: "Furniture, interiors, lighting and packaging setups.",
-    useCase: "Best for product launches, hero sections, lookbooks and social campaigns.",
-    formats: "Web hero, square crop, vertical crop",
+    topic: "Many colours or variants",
+    cgi: "Colours and finishes are changed on the digital product, without making each variant.",
+    photoshoot: "Every variant has to be produced, shipped and photographed.",
   },
   {
-    title: "Feature callouts",
-    description: "Visual explanations for materials, proportions, mechanisms and product benefits.",
-    detail: "Close-ups, exploded views and annotated presentation frames.",
-    useCase: "Best when product details need to sell faster than paragraphs of technical copy.",
-    formats: "Close-up stills, labelled frames, deck visuals",
+    topic: "Changes after the images are made",
+    cgi: "The scene can be opened again to change a colour, an angle or a detail.",
+    photoshoot: "A change usually means retouching or a new shoot.",
   },
   {
-    title: "Motion assets",
-    description: "Short product loops and reveal animations for web, pitch decks and social media.",
-    detail: "Turntables, material transitions and mechanism reveals.",
-    useCase: "Best for launches, reels, website loops and mechanism explanations.",
-    formats: "MP4, vertical reels, silent web loops",
+    topic: "People, food or animals in the shot",
+    cgi: "Possible, but hard to make convincing and rarely worth the effort.",
+    photoshoot: "The better choice. Real people, food and animals look right straight away.",
   },
   {
-    title: "CAD to visual",
-    description: "Transform technical models into refined visual assets with lighting, materials and composition.",
-    detail: "Fusion 360, STEP references and model cleanup.",
-    useCase: "Best when engineering files exist but the product still needs emotional, market-ready presentation.",
-    formats: "Cleaned model, render-ready scene, final stills",
+    topic: "Handmade products where every piece differs",
+    cgi: "Shows one idealised version, not the differences between pieces.",
+    photoshoot: "Shows the real piece, with the marks that make it one of a kind.",
   },
   {
-    title: "Material creation",
-    description: "Surface studies that make wood, fabric, glass, metal and stone feel believable.",
-    detail: "Texture matching, shader setup and close-up validation.",
-    useCase: "Best when realism depends on fabric weave, wood grain, brushed metal, glass or stone behavior.",
-    formats: "Shader studies, material crops, render presets",
+    topic: "Speed for a single existing product",
+    cgi: "The product has to be built digitally first, which takes time.",
+    photoshoot: "Often faster when the product is finished and ready to shoot.",
   },
 ];
 
-export const proofPoints: ProofPoint[] = [
-  {
-    stat: "01",
-    title: "One model, many outputs",
-    description:
-      "A product can move from hero render to detail crop, shop image, deck frame and motion loop without rebuilding the visual system.",
-  },
-  {
-    stat: "05",
-    title: "Case studies across categories",
-    description:
-      "Our work already covers appliances, furniture, interiors, lighting and packaging so clients can see the range before a brief starts.",
-  },
-  {
-    stat: "3D",
-    title: "Design-aware CGI",
-    description:
-      "The workflow combines product design judgement with render craft, so form, material and composition are developed together.",
-  },
-];
-
-export const workflowProof: WorkflowProof[] = [
-  {
-    title: "Brief becomes asset plan",
-    description: "Instead of making one image in isolation, the project is mapped into the images, crops and motion assets the launch needs.",
-    evidence: "Output list, aspect ratios and priority scenes.",
-  },
-  {
-    title: "Model becomes visual system",
-    description: "CAD, sketches or references are turned into a clean product model with reusable materials and controlled lighting.",
-    evidence: "Reusable Blender/Fusion workflow and render-ready scenes.",
-  },
-  {
-    title: "Finals become launch content",
-    description: "The finished renders are exported for web, deck, e-commerce and social use so the same direction stays consistent everywhere.",
-    evidence: "Hero, detail, square, vertical and presentation exports.",
-  },
-];
-
-export const processSteps: ProcessStep[] = [
-  {
-    step: "01",
-    title: "Brief & references",
-    description:
-      "We define the product, visual goal, formats and level of realism before production starts.",
-  },
-  {
-    step: "02",
-    title: "Model & materials",
-    description:
-      "The model is built or cleaned up, then materials are matched from CAD, sketches, photos or moodboards.",
-  },
-  {
-    step: "03",
-    title: "Look development",
-    description:
-      "Lighting, camera angles and styling are refined until the image direction feels premium and consistent.",
-  },
-  {
-    step: "04",
-    title: "Final delivery",
-    description:
-      "Final stills or motion assets are exported in the right formats, with room for focused revisions.",
-  },
-];
-
-export const faqs: FaqItem[] = [
-  {
-    question: "What do I need to start a render project?",
-    answer:
-      "A product sketch, CAD file, reference photos or a clear moodboard is enough to begin. The first step is always translating that input into a clean visual brief.",
-  },
-  {
-    question: "Can you work from CAD files?",
-    answer:
-      "Yes. CAD or Fusion 360 files can be cleaned, styled and rendered so the final image feels less technical and more presentation-ready.",
-  },
-  {
-    question: "Do you only make furniture visuals?",
-    answer:
-      "No. Furniture and interiors are a strong fit, but the same workflow works for appliances, lighting, packaging, decor and technical products.",
-  },
-  {
-    question: "Can one model become multiple assets?",
-    answer:
-      "Yes. A single product model can be reused for silo images, lifestyle renders, close-ups, animation frames and technical presentation visuals.",
-  },
+export const photoshootBetterWhen: string[] = [
+  "The product already exists and you only need a handful of images.",
+  "People, hands, food or animals are the heart of the picture.",
+  "Each piece is handmade and the differences between pieces are the point.",
+  "You need the product recorded exactly as it left the workshop or factory.",
 ];

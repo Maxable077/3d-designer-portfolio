@@ -1,0 +1,27 @@
+/* Shell rules that depend on markers set elsewhere in the page.
+   Imported once by src/app/layout.tsx, after globals.css. */
+
+/* Header start tone before hydration: a page that opens on a dark block gets
+   the dark tokens until the script sets data-tone on the header itself. */
+html:has(main > [data-tone="dark"]:first-child) [data-header]:not([data-tone]) {
+  --surface: var(--color-ink);
+  --surface-2: var(--color-ink-2);
+  --fg: var(--color-on-dark);
+  --fg-muted: var(--color-on-dark-muted);
+  --hairline: var(--color-line-on-dark);
+  --field-border: rgb(250 249 246 / 0.5);
+  --focus: var(--color-on-dark);
+}
+
+/* Footer finale: FooterCurtain sets the attribute only on wide screens where
+   the whole footer fits in the viewport and motion is allowed. */
+html[data-footer-curtain] [data-site-footer] {
+  position: sticky;
+  bottom: 0;
+  z-index: 0;
+}
+
+html[data-footer-curtain] #main {
+  position: relative;
+  z-index: 1;
+}
