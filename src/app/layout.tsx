@@ -23,7 +23,11 @@ export const metadata: Metadata = {
   }),
   verification: {
     google: "TfGWVAjnZf-uJRp8ydPzGQMJ4iJw8IFL1Jf36lScRQ8",
-    ...bingVerificationMetadata(),
+    other: {
+      // ChatGPT business profile (ownership of populique.com).
+      "business-profile-verification": "TA69d84GO8bloz7BT6gd29kcwujx34QJwh8duEP_Jkc",
+      ...bingVerificationMetadata()?.other,
+    },
   },
 };
 
