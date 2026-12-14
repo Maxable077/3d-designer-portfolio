@@ -1,6 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { sendEnquiryEmail } from "@/lib/contact-mail";
 import { sendEnquiryPush } from "@/lib/contact-notify";
+import { forwardToHub } from "@/lib/hub-forward";
 import {
   ENQUIRY_LIMITS,
   enquiryMailto,
@@ -294,6 +295,12 @@ export async function POST(request: Request): Promise<Response> {
     // tripped check still reaches the inbox.
     const flags = findFlags(checked.data, isJson, now);
     const delivered = await sendEnquiryEmail(checked.data, { flags });
+
+    // Every enquiry also goes to the Hub, after the answer and whatever the mail did:
+    // a failed mail lands there under "Mislukte verzendingen" instead of being lost.
+    const hubForm = checked.data.briefSummary.trim() ? "brief" : "contact";
+    const hubDelivery = delivered.ok ? "sent" : delivered.configured ? "failed" : "not-configured";
+    after(() => forwardToHub(checked.data, { flags, delivery: hubDelivery, form: hubForm }));
 
     // The push goes out after the answer, so it never slows the visitor down.
     // Without a Resend key the browser's second channel carries the enquiry, so

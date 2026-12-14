@@ -34,6 +34,7 @@ import {
   type EnquirySource,
 } from "@/lib/enquiry";
 import { reportEnquiryConversion } from "@/lib/google-ads";
+import { hubSignal } from "@/lib/hub-meter";
 import { cn } from "@/lib/utils";
 
 export type EnquiryFormClientProps = {
@@ -170,6 +171,7 @@ export function EnquiryFormClient({
     if (getEnquiryDraft().startedAt) return;
     updateEnquiryDraft({ startedAt: Date.now() });
     track("enquiry_start", { source });
+    hubSignal("form_start");
   }
 
   function showErrors(next: EnquiryErrors) {
@@ -228,6 +230,7 @@ export function EnquiryFormClient({
     if (result.ok) {
       reportEnquiryConversion();
       track("enquiry_submit", { source });
+      hubSignal("form_submit");
       clearEnquiryDraft();
       // The button stays busy until the thank-you page has replaced this one.
       router.push("/thank-you");

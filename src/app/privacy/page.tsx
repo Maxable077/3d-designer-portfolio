@@ -14,7 +14,8 @@ export const metadata: Metadata = staticPageMetadata("privacy");
 // PROPOSAL FOR THE OWNER TO REVIEW. This text describes what the code of this site does
 // (hosting and cookieless analytics on Vercel, the Google Ads tag after consent, enquiry
 // delivery through Resend with Web3Forms as fallback, an ntfy push with at most a first
-// name, the form draft in session storage, the cookie choice in local storage). It is not
+// name, the form draft in session storage, the cookie choice in local storage, a copy of
+// each enquiry and cookie-free visitor statistics in the studio's own Hub). It is not
 // legal advice. Keep it in step with the code, and have it checked before relying on it.
 // Company details come from studio.company in src/data/studio.ts.
 const sections: { id: string; title: string; body: ReactNode }[] = [
@@ -75,6 +76,11 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
             Your enquiry is sent to us by email through Resend, an email delivery service. If that
             delivery fails, your browser may send the enquiry through Web3Forms, a form delivery
             service, instead.
+          </li>
+          <li>
+            A copy of your enquiry is stored in our own client management system, the Populique Hub,
+            so that we can follow it up. The Hub runs on Vercel with its database at Neon, both in
+            Frankfurt (EU), and only we can sign in to it.
           </li>
           <li>
             We receive a push notification through the ntfy notification service to tell us an enquiry
@@ -162,6 +168,16 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
             enquiry form being started or sent.
           </li>
           <li>
+            <strong>Visitor statistics.</strong> Our own Hub counts visits without cookies and without
+            storing anything on your device. For each page view it receives the page, the site that
+            referred you, campaign details in the link (such as utm tags), the type of device and the
+            country. While you stay on a page it receives a short signal every 30 seconds, and on the
+            home page how far you scroll. To count a visitor once per day, the Hub makes a one-way code
+            from a shortened IP address and your browser details, with a key that changes every day and
+            is then deleted: you cannot be recognised across days, and your IP address is never stored.
+            These measurements are kept for 400 days.
+          </li>
+          <li>
             <strong>Advertising.</strong> The Google Ads tag is loaded only after you choose
             &quot;Accept&quot;. Google may then set cookies to measure which ads lead to enquiries. If
             you choose &quot;Essential only&quot;, the tag is not loaded.
@@ -194,7 +210,8 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
           are:
         </p>
         <ul>
-          <li>Vercel, for hosting and cookieless analytics</li>
+          <li>Vercel, for hosting, cookieless analytics and our own Hub</li>
+          <li>Neon, for the database of our own Hub (Frankfurt, EU)</li>
           <li>Resend, for delivering enquiries by email</li>
           <li>Web3Forms, as a fallback for delivering enquiries</li>
           <li>ntfy, for the push notification that an enquiry has arrived</li>
@@ -227,7 +244,8 @@ const sections: { id: string; title: string; body: ReactNode }[] = [
         We keep personal data only for as long as the purposes above require. Project files and
         correspondence are typically kept for the length of the project and for a reasonable period
         afterwards for support and legal purposes, unless you ask us to delete them sooner and we have
-        no overriding obligation to keep them.
+        no overriding obligation to keep them. Cookie-free visitor measurements are deleted after 400
+        days.
       </p>
     ),
   },
@@ -289,7 +307,7 @@ export default function PrivacyPage() {
       eyebrow="Legal"
       title="Privacy policy"
       description="What this website collects, which services process it, and the choices you have."
-      lastUpdated="8 December 2026"
+      lastUpdated="14 December 2026"
     >
       <LegalContents items={sections} />
       {sections.map((section, index) => (

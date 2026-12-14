@@ -5,6 +5,7 @@ import "@/components/shell/shell.css";
 import { fontVariables } from "./fonts";
 import { CookieConsent } from "@/components/CookieConsent";
 import { Footer } from "@/components/Footer";
+import { HubMeter } from "@/components/HubMeter";
 import { MotionPauseProvider } from "@/components/motion/MotionPauseProvider";
 import { Navbar } from "@/components/Navbar";
 import { OrganizationJsonLd } from "@/components/OrganizationJsonLd";
@@ -64,6 +65,7 @@ export default function RootLayout({
         </MotionPauseProvider>
         <ConsentScripts />
         <Analytics />
+        <HubMeter />
         <OrganizationJsonLd />
       </body>
     </html>

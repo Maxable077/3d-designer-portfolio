@@ -10,7 +10,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: blob: https://www.googletagmanager.com https://www.google.com https://www.google.nl https://googleads.g.doubleclick.net https://www.googleadservices.com",
   "font-src 'self' data:",
   "media-src 'self'",
-  "connect-src 'self' https://api.web3forms.com https://www.googletagmanager.com https://www.google.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
+  "connect-src 'self' https://hub.populique.com https://api.web3forms.com https://www.googletagmanager.com https://www.google.com https://www.google-analytics.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://va.vercel-scripts.com https://vitals.vercel-insights.com",
   "frame-src 'self' https://www.googletagmanager.com https://td.doubleclick.net",
   "frame-ancestors 'none'",
   "base-uri 'self'",

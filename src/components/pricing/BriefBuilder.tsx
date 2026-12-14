@@ -42,6 +42,7 @@ import {
   type BriefOption,
 } from "@/lib/estimate-scope";
 import { reportEnquiryConversion } from "@/lib/google-ads";
+import { hubSignal } from "@/lib/hub-meter";
 import { DISTANCE, INSTANT, TRANSITION } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -214,7 +215,10 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
 
   function update(patch: Partial<BriefDraft>) {
     const now = Date.now();
-    if (draft.startedAt === null) track("enquiry_start", { source: SOURCE });
+    if (draft.startedAt === null) {
+      track("enquiry_start", { source: SOURCE });
+      hubSignal("form_start");
+    }
     setDraft((current) => ({ ...current, ...patch, startedAt: current.startedAt ?? now }));
   }
 
@@ -227,6 +231,7 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
     setSummaryErrors({});
     setDraft((current) => ({ ...current, step: next }));
     track("brief_step", { step: next });
+    hubSignal("brief_step", { v: next });
   }
 
   function scheduleAdvance() {
@@ -337,6 +342,7 @@ function BriefWizard({ needOptions, replyPromise, className }: BriefBuilderProps
       sent.current = true;
       reportEnquiryConversion();
       track("enquiry_submit", { source: SOURCE });
+      hubSignal("form_submit");
       clearEstimateScope();
       router.push("/thank-you");
       return;
