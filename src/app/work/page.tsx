@@ -20,7 +20,7 @@ export default function WorkPage() {
         size="standard"
         label="Work"
         titleLines={["Selected work"]}
-        intro="Five product studies across appliances, furniture, interiors, lighting and packaging."
+        intro="Eight concept studies across products, interiors, manufacturing and architecture, three of them with a short film."
       />
       <Section tone="light" spaceTop="none" aria-label="Studies">
         <Container>

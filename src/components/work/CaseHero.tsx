@@ -1,6 +1,8 @@
 import type { CSSProperties } from "react";
 import { SmartImage } from "@/components/media/SmartImage";
 import { SIZES } from "@/components/media/sizes";
+import { SmartVideo } from "@/components/media/SmartVideo";
+import { PauseMotionButton } from "@/components/motion/PauseMotionButton";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { Container } from "@/components/ui/Container";
 import { Figure } from "@/components/ui/Figure";
@@ -16,6 +18,18 @@ export function CaseHero({ project }: CaseHeroProps) {
     { term: "Year", value: String(project.meta.year) },
     { term: "Used for", value: project.usedFor.join(", ") },
   ].filter((fact) => fact.value !== "");
+
+  const heroImage = (
+    <SmartImage
+      src={project.hero.src}
+      alt={project.hero.alt}
+      fill
+      priority
+      quality={90}
+      sizes={SIZES.container}
+      className="object-cover"
+    />
+  );
 
   return (
     <header
@@ -46,18 +60,23 @@ export function CaseHero({ project }: CaseHeroProps) {
         </dl>
         {/* No entrance animation on the main image: it is the largest paint of the page. */}
         <Figure number={1} caption={project.hero.caption} className="mt-stack">
-          <div className={cn("relative overflow-hidden rounded-image", ASPECT_CLASS["16/9"])}>
-            <SmartImage
-              src={project.hero.src}
-              alt={project.hero.alt}
-              fill
-              priority
-              quality={90}
-              sizes={SIZES.container}
-              className="object-cover"
+          {project.film ? (
+            // The hero image is the poster: it stays for reduced motion and data saver,
+            // and the film fades in over it once it plays.
+            <SmartVideo
+              src={project.film.src}
+              mobileSrc={project.film.mobileSrc}
+              className={cn("rounded-image", ASPECT_CLASS["16/9"])}
+              poster={heroImage}
             />
-          </div>
+          ) : (
+            <div className={cn("relative overflow-hidden rounded-image", ASPECT_CLASS["16/9"])}>
+              {heroImage}
+            </div>
+          )}
         </Figure>
+        {/* The film loops for longer than five seconds, so it gets the pause control. */}
+        {project.film ? <PauseMotionButton className="type-small mt-3" /> : null}
       </Container>
     </header>
   );

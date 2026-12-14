@@ -38,7 +38,7 @@ export const PAGE_SEO = {
   work: {
     title: "Work: product CGI concept studies",
     description:
-      "Five product concept studies across appliances, furniture, interiors, lighting and packaging.",
+      "Eight concept studies across products, interiors, manufacturing and architecture, three of them with a short film.",
   },
   services: {
     title: "Product CGI services: packshots, lifestyle scenes and films",

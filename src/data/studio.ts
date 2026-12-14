@@ -58,7 +58,7 @@ export const studio: Studio = {
 
   // Fixed facts, shown as plain statements. Owner: only add a fact you can back up
   // (for example "One point of contact", if that is how you work).
-  facts: ["Five concept studies published", "Based in the Netherlands"],
+  facts: ["Eight concept studies published", "Based in the Netherlands"],
 
   founder,
 

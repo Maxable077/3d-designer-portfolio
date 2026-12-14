@@ -46,6 +46,9 @@ const SHARE_IMAGES = [
   { name: "luma-light", source: "/project-luma-light-v2.png" },
   { name: "nova-pack", source: "/project-nova-hero.png" },
   { name: "linea-kitchen", source: "/project-linea-kitchen-v2.png" },
+  { name: "nolde-earbuds", source: "/project-nolde-hero.jpg" },
+  { name: "timber-robot-cell", source: "/project-robotfabriek-hero.jpg" },
+  { name: "forest-villa", source: "/project-villa-hero.jpg" },
 ];
 
 const ICON_SOURCE = path.join(PUBLIC, "populique-app-icon-primary.svg");

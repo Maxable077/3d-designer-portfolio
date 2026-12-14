@@ -32,6 +32,14 @@ export type ProjectImage = {
 
 export type ProjectUse = "Web shop" | "Campaign" | "Social";
 
+/** A looping film that plays over the hero image on the case page. */
+export type ProjectFilm = {
+  /** 1280x720 MP4 under /media (versioned name: /media/ is cached for a year). */
+  src: string;
+  /** 854x480 MP4 for phones. */
+  mobileSrc: string;
+};
+
 export interface Project {
   slug: string;
   title: string;
@@ -40,10 +48,12 @@ export interface Project {
   meta: ProjectMeta;
   label: typeof CONCEPT_LABEL;
   industry: string;
-  /** 1..5, order on the work page. */
+  /** 1..n, order on the work page. */
   order: number;
   onHome: boolean;
   hero: ProjectImage;
+  /** Optional: the hero image is its poster and stays visible without motion. */
+  film?: ProjectFilm;
   gallery: ProjectImage[];
   /** Two or three paragraphs: what the study is and what the images show. */
   story: string[];
@@ -61,6 +71,165 @@ const ROLE = "Visual direction and image production";
 // consistent set exists.
 const studies: ProjectData[] = [
   {
+    slug: "nolde-earbuds",
+    title: "NOLDE Earbuds",
+    shortDescription:
+      "A wireless earbud concept in ivory and champagne aluminium, shown in a short film and a studio still.",
+    thumbnailUrl: "/project-nolde-hero.jpg",
+    meta: {
+      category: "Product film",
+      tools: "Blender, Cycles",
+      role: ROLE,
+      year: 2026,
+      status: STATUS,
+    },
+    industry: "Consumer electronics",
+    order: 1,
+    onHome: false,
+    hero: {
+      src: "/project-nolde-hero.jpg",
+      alt: "Ivory charging case on a glossy black plinth with two earbuds floating beside it, one showing a champagne aluminium face, in a dark studio",
+      caption: "NOLDE Earbuds and case on a black plinth",
+      kind: "hero",
+      ratio: "16/9",
+      layout: "full",
+      shown: true,
+    },
+    film: {
+      src: "/media/film-nolde-v1-1280.mp4",
+      mobileSrc: "/media/film-nolde-v1-854.mp4",
+    },
+    gallery: [
+      {
+        src: "/project-nolde-closeup.jpg",
+        alt: "Close-up of an earbud with a champagne aluminium face, a fine NOLDE wordmark and turned grooves catching the light",
+        caption: "Frame from the film, the aluminium face up close",
+        kind: "detail",
+        ratio: "16/9",
+        layout: "full",
+        shown: true,
+      },
+      {
+        src: "/project-nolde-clay.jpg",
+        alt: "The same earbuds and charging case in one matt grey material on a dark plinth",
+        caption: "Clay render, form and light without materials",
+        kind: "detail",
+        ratio: "16/9",
+        layout: "full",
+        shown: true,
+      },
+    ],
+    story: [
+      "NOLDE is a concept study for wireless earbuds and their charging case. The brand is invented for the study. The aim was a small object that feels calm and precise: ivory plastic with a thin gloss, and a face of champagne aluminium on each earbud.",
+      "The film is seven seconds long. It starts close on one earbud, where the turned grooves in the aluminium catch a moving light, and ends on the case on a glossy black plinth with both earbuds floating beside it.",
+      "The main image shows the full set in the same studio light. The last image is a clay render of that scene: one matt grey material on everything, so only form and light remain.",
+    ],
+    usedFor: ["Campaign"],
+  },
+  {
+    slug: "timber-robot-cell",
+    title: "Timber Robot Cell",
+    shortDescription:
+      "A robot cell for timber-frame building: a six-axis robot lifts a laminated beam onto a work table, in a short film.",
+    thumbnailUrl: "/project-robotfabriek-hero.jpg",
+    meta: {
+      category: "Industrial film",
+      tools: "Blender, Cycles",
+      role: ROLE,
+      year: 2026,
+      status: STATUS,
+    },
+    industry: "Manufacturing",
+    order: 2,
+    onHome: true,
+    hero: {
+      src: "/project-robotfabriek-hero.jpg",
+      alt: "White six-axis robot holding a laminated timber beam above a work table in a bright hall, with a timber-frame module and an open door to a truck and autumn trees",
+      caption: "The robot lifting a beam onto the work table",
+      kind: "hero",
+      ratio: "16/9",
+      layout: "full",
+      shown: true,
+    },
+    film: {
+      src: "/media/film-robotfabriek-v1-1280.mp4",
+      mobileSrc: "/media/film-robotfabriek-v1-854.mp4",
+    },
+    gallery: [
+      {
+        src: "/project-robotfabriek-pick.jpg",
+        alt: "The robot reaching out with its vacuum gripper over a stack of laminated beams",
+        caption: "Frame from the film, reaching for the stack",
+        kind: "scene",
+        ratio: "16/9",
+        layout: "half",
+        shown: true,
+      },
+      {
+        src: "/project-robotfabriek-placed.jpg",
+        alt: "The robot at rest after placing the beam, with stacked timber in front and a truck outside the open roller door",
+        caption: "Frame from the film, the cell at rest",
+        kind: "scene",
+        ratio: "16/9",
+        layout: "half",
+        shown: true,
+      },
+    ],
+    story: [
+      "Timber Robot Cell is a concept study for a small factory that builds timber-frame wall elements. The robot and the hall were designed for the study and are not based on an existing brand.",
+      "In the ten-second film a white six-axis robot with a vacuum gripper picks a laminated beam from a stack and lays it on the work table for a wall element. A half-built timber-frame module stands to the side, and through the open roller door a truck waits under autumn trees.",
+      "The main image is the moment the beam is lifted clear. The two frames below show the robot reaching for the stack and the cell at rest once the beam is placed.",
+    ],
+    usedFor: ["Campaign"],
+  },
+  {
+    slug: "forest-villa",
+    title: "Forest Villa",
+    shortDescription:
+      "A low glass house on a slope in an autumn forest, lit from within on a misty day, in a short film.",
+    thumbnailUrl: "/project-villa-hero.jpg",
+    meta: {
+      category: "Architectural film",
+      tools: "Blender, Cycles",
+      role: ROLE,
+      year: 2026,
+      status: STATUS,
+    },
+    industry: "Architecture",
+    order: 3,
+    onHome: false,
+    hero: {
+      src: "/project-villa-hero.jpg",
+      alt: "Low dark house with long glass walls, lit from within, on a grassy slope with stepping stones and a wet driveway, under autumn trees in mist",
+      caption: "Forest Villa on a misty autumn day",
+      kind: "hero",
+      ratio: "16/9",
+      layout: "full",
+      shown: true,
+    },
+    film: {
+      src: "/media/film-villa-v1-1280.mp4",
+      mobileSrc: "/media/film-villa-v1-854.mp4",
+    },
+    gallery: [
+      {
+        src: "/project-villa-approach.jpg",
+        alt: "Wider view of the house from the wet driveway, with fallen leaves, puddles and round shrubs in the foreground",
+        caption: "Frame from the film, the approach from the driveway",
+        kind: "scene",
+        ratio: "16/9",
+        layout: "full",
+        shown: true,
+      },
+    ],
+    story: [
+      "Forest Villa is a concept study for a single-storey house on a slope in a mixed forest. Long glass walls under a thin flat roof open the living spaces to the trees.",
+      "The eight-second film moves slowly from the wet driveway towards the house. Inside, warm lamps light a dining area, a wall of shelves and a living room. Outside, stepping stones climb the lawn beside a sloping stone wall.",
+      "The main image is the last frame of the film, closest to the house. The frame below is the first one: the wider approach, with fallen leaves and puddles on the driveway.",
+    ],
+    usedFor: ["Campaign"],
+  },
+  {
     slug: "aurora-espresso",
     title: "Aurora Espresso",
     shortDescription:
@@ -74,7 +243,7 @@ const studies: ProjectData[] = [
       status: STATUS,
     },
     industry: "Appliances",
-    order: 1,
+    order: 4,
     onHome: true,
     hero: {
       src: "/project-espresso-v2.png",
@@ -162,7 +331,7 @@ const studies: ProjectData[] = [
       status: STATUS,
     },
     industry: "Furniture",
-    order: 2,
+    order: 5,
     onHome: true,
     hero: {
       src: "/project-forma-chair-v2.png",
@@ -259,7 +428,7 @@ const studies: ProjectData[] = [
       status: STATUS,
     },
     industry: "Lighting",
-    order: 3,
+    order: 6,
     onHome: true,
     hero: {
       src: "/project-luma-light-v2.png",
@@ -320,7 +489,7 @@ const studies: ProjectData[] = [
       status: STATUS,
     },
     industry: "Packaging",
-    order: 4,
+    order: 7,
     onHome: true,
     hero: {
       src: "/project-nova-hero.png",
@@ -417,7 +586,7 @@ const studies: ProjectData[] = [
       status: STATUS,
     },
     industry: "Kitchens & interiors",
-    order: 5,
+    order: 8,
     onHome: false,
     hero: {
       src: "/project-linea-kitchen-v2.png",
